@@ -487,3 +487,48 @@ input::placeholder { color: #ada3be; opacity: 1; }
 .help-steps li { padding-inline-start: 4px; margin-bottom: 5px; }
 .help-close-action { width: 100%; margin-top: 12px; }
 @media (max-width: 700px) { .room-chat { margin-bottom: 12px; } .arena-actions { width: 100%; } .arena-actions button { flex: 1; } .footer-inner { justify-content: center; text-align: center; padding-block: 16px; } .footer-links { justify-content: center; width: 100%; } }
+
+
+/* In-game identity, live chat ticker, quick reactions and result celebration */
+.game-title-line { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.game-title-line h1 { margin-inline:0; }
+.chat-toast { display:inline-flex; align-items:center; max-width:min(52vw,420px); padding:7px 12px; border:1px solid #8d79bd88; border-radius:999px; color:#f5edff; background:linear-gradient(120deg,#3b2b59,#242038); font-size:.76rem; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 6px 22px #0003; }
+.chat-toast.show { animation:toast-in .28s ease-out both; }
+@keyframes toast-in { from { opacity:0; transform:translateY(7px) scale(.96) } to { opacity:1; transform:translateY(0) scale(1) } }
+.arena-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.arena-actions button { font-size:.78rem; }
+.player-quick { display:flex; justify-content:center; gap:4px; flex-wrap:wrap; margin:5px 0 2px; }
+.player-quick button { min-width:31px; min-height:29px; padding:2px 6px; border-radius:9px; font-size:.88rem; background:#342849; border-color:#68518b; }
+.player-quick button:hover { transform:translateY(-2px); }
+.quick-reaction { position:absolute; z-index:5; top:-17px; inset-inline-end:5px; max-width:90%; padding:5px 10px; border-radius:14px 14px 14px 3px; color:#21152e; background:#ffe38a; font-size:.82rem; font-weight:800; box-shadow:0 5px 18px #0005; white-space:nowrap; }
+.pl { position:relative; }
+.quick-reaction.pop-in { animation:reaction-pop .25s ease-out both; }
+@keyframes reaction-pop { from { opacity:0; transform:translateY(8px) scale(.75) } to { opacity:1; transform:translateY(0) scale(1) } }
+.name-dialog label { display:block; margin:8px 0; color:var(--ink); font-weight:700; }
+.name-dialog input { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#151120; color:var(--ink); font:inherit; }
+.win-celebration { position:fixed; z-index:1000; inset:0; display:grid; place-items:center; padding:20px; overflow:hidden; background:#090711d9; backdrop-filter:blur(7px); }
+.win-celebration[hidden] { display:none; }
+.win-card { position:relative; z-index:2; width:min(100%,390px); padding:28px 22px; border:1px solid #bda2e8aa; border-radius:24px; text-align:center; color:#fff; background:linear-gradient(145deg,#302044,#171324 72%); box-shadow:0 22px 80px #0009; animation:win-card-in .42s cubic-bezier(.2,.8,.2,1) both; }
+.win-emoji { font-size:3.8rem; line-height:1.25; animation:win-bounce .9s ease-in-out infinite alternate; }
+.win-card h2 { margin:10px 0 5px; font-size:1.8rem; color:#ffe18a; }
+.win-card p { color:#e5ddec; margin:0 0 12px; }
+.win-stars { font-size:1.6rem; letter-spacing:3px; margin:12px 0 20px; }
+.win-card button { min-width:150px; }
+.falling-stars { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.falling-stars i { position:absolute; top:-12%; left:8%; font-style:normal; font-size:1.6rem; animation:star-fall 3.2s linear infinite; }
+.falling-stars i:nth-child(2) { left:18%; animation-delay:.5s; animation-duration:3.8s; }
+.falling-stars i:nth-child(3) { left:29%; animation-delay:1.1s; }
+.falling-stars i:nth-child(4) { left:41%; animation-delay:.2s; animation-duration:4s; }
+.falling-stars i:nth-child(5) { left:54%; animation-delay:1.5s; }
+.falling-stars i:nth-child(6) { left:65%; animation-delay:.8s; animation-duration:3.6s; }
+.falling-stars i:nth-child(7) { left:76%; animation-delay:1.8s; }
+.falling-stars i:nth-child(8) { left:87%; animation-delay:.4s; animation-duration:4.1s; }
+.falling-stars i:nth-child(9) { left:95%; animation-delay:1.2s; }
+.falling-stars i:nth-child(10) { left:3%; animation-delay:2s; }
+@keyframes star-fall { to { transform:translate3d(35px,115vh,0) rotate(300deg); opacity:.2; } }
+@keyframes win-card-in { from { opacity:0; transform:translateY(22px) scale(.88) } to { opacity:1; transform:translateY(0) scale(1) } }
+@keyframes win-bounce { to { transform:translateY(-7px) rotate(5deg) } }
+@media(max-width:600px) { .game-title-line { align-items:flex-start; flex-direction:column; gap:5px; } .chat-toast { max-width:100%; white-space:normal; border-radius:12px; } .arena-actions { width:100%; } .arena-actions button { flex:1 1 auto; } .pl { flex-basis:125px; } }
+@media(prefers-reduced-motion:reduce) { .falling-stars i,.win-emoji,.win-card,.chat-toast.show,.quick-reaction.pop-in { animation:none!important; } }
+
+.request-actions { display:flex; gap:9px; margin-top:18px; } .request-actions button { flex:1; }
