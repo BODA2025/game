@@ -499,8 +499,13 @@ input::placeholder { color: #ada3be; opacity: 1; }
 @keyframes toast-in { from { opacity:0; transform:translateY(7px) scale(.96) } to { opacity:1; transform:translateY(0) scale(1) } }
 .arena-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
 .arena-actions button { font-size:.78rem; }
-.player-quick { display:flex; justify-content:center; gap:4px; flex-wrap:wrap; margin:5px 0 2px; }
-.player-quick button { min-width:31px; min-height:29px; padding:2px 6px; border-radius:9px; font-size:.88rem; background:#342849; border-color:#68518b; }
+.player-message-slot { position:relative; display:flex; justify-content:center; align-items:center; min-height:0; width:100%; margin:4px 0 2px; }
+.player-message-slot:empty { display:none; }
+.player-quick { display:flex; flex-direction:column; align-items:center; gap:4px; margin:5px 0 2px; }
+.player-quick button { min-width:31px; min-height:29px; padding:4px 9px; border-radius:9px; font-size:.82rem; background:#342849; border-color:#68518b; }
+.player-quick .quick-toggle { min-height:28px; font-weight:800; }
+.player-quick .quick-menu { display:flex; justify-content:center; gap:4px; flex-wrap:wrap; padding:4px; border:1px solid #68518b; border-radius:10px; background:#241b34; box-shadow:0 6px 16px #0005; }
+.player-quick .quick-menu[hidden] { display:none; }
 .player-quick button:hover { transform:translateY(-2px); }
 .quick-reaction { position:absolute; z-index:5; top:-17px; inset-inline-end:5px; max-width:90%; padding:5px 10px; border-radius:14px 14px 14px 3px; color:#21152e; background:#ffe38a; font-size:.82rem; font-weight:800; box-shadow:0 5px 18px #0005; white-space:nowrap; }
 .pl { position:relative; }
@@ -545,3 +550,9 @@ input::placeholder { color: #ada3be; opacity: 1; }
 /* First-entry flow and game chooser feedback */
 #after-name-dialog .request-actions { margin-top:18px; }
 .room-games.choose-game-highlight { outline:2px solid #f5cf68; outline-offset:8px; border-radius:14px; animation:toast-in .3s ease-out both; }
+
+/* Persistent, clearly visible chat message bubbles above player cards */
+.pl { position:relative; }
+.pl .player-message-slot .quick-reaction { position:relative; inset:auto; top:auto; inset-inline:auto; transform:none; z-index:30; display:inline-block; width:max-content; min-width:56px; max-width:min(230px,78vw); white-space:normal; overflow-wrap:anywhere; text-align:center; padding:8px 12px; border-radius:15px 15px 15px 4px; font-size:.82rem; line-height:1.45; filter:drop-shadow(0 5px 10px #0008); }
+.pl .player-message-slot .quick-reaction.chat-message-bubble { top:auto; inset-inline-start:auto; inset-inline-end:auto; transform:none; z-index:30; width:max-content; min-width:56px; max-width:min(230px,78vw); white-space:normal; overflow-wrap:anywhere; text-align:center; padding:8px 12px; border-radius:15px 15px 15px 4px; font-size:.82rem; line-height:1.45; filter:drop-shadow(0 5px 10px #0008); }
+.pl .player-message-slot .quick-reaction.chat-message-bubble::after { content:''; position:absolute; bottom:-6px; inset-inline-start:18px; width:11px; height:11px; background:#ffd76b; transform:rotate(45deg); border-radius:2px; }
