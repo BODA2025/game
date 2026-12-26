@@ -255,7 +255,24 @@ function line(t,mine){const p=el('p',mine?'me':'',t),g=$('log');g.append(p);g.sc
 function flush(){for(const m of out.values())pub('c',m)}
 function showChatToast(label,text){const node=$('chat-toast');node.textContent='💬 '+label+': '+text;node.hidden=false;node.classList.remove('show','chat-pulse');void node.offsetWidth;node.classList.add('show','chat-pulse');clearTimeout(chatToastTimer);chatToastTimer=setTimeout(()=>{node.classList.remove('show','chat-pulse');setTimeout(()=>{if(!node.classList.contains('show'))node.hidden=true},350)},8000)}
 let chatToastTimer;
-function showQuickReaction(id,text,kind='quick'){const card=document.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!card)return;let bubble=card.querySelector('.quick-reaction');if(!bubble){bubble=el('span','quick-reaction');card.append(bubble)}bubble.textContent=text;bubble.classList.toggle('chat-message-bubble',kind==='chat');bubble.classList.remove('pop-in');void bubble.offsetWidth;bubble.classList.add('pop-in');clearTimeout(bubble._timer);bubble._timer=setTimeout(()=>bubble.remove(),kind==='chat'?5000:2800)}
+const activeChatBubbles=new Map();
+function paintPlayerBubble(card,id,text,kind='chat'){
+ const slot=card.querySelector('.player-message-slot')||card;
+ let bubble=slot.querySelector('.quick-reaction');
+ if(!bubble){bubble=el('span','quick-reaction');bubble.setAttribute('role','status');slot.append(bubble)}
+ bubble.textContent=text;
+ bubble.classList.toggle('chat-message-bubble',kind==='chat');
+ bubble.classList.remove('pop-in');void bubble.offsetWidth;bubble.classList.add('pop-in');
+ clearTimeout(bubble._timer);
+ bubble._timer=setTimeout(()=>{bubble.remove();if(kind==='chat')activeChatBubbles.delete(id)},kind==='chat'?5000:2800);
+}
+function restorePlayerBubble(card,id){const item=activeChatBubbles.get(String(id));if(!item)return;if(item.until<=Date.now()){activeChatBubbles.delete(String(id));return}paintPlayerBubble(card,String(id),item.text,'chat');const bubble=card.querySelector('.player-message-slot .quick-reaction');if(bubble){clearTimeout(bubble._timer);bubble._timer=setTimeout(()=>{bubble.remove();activeChatBubbles.delete(String(id))},Math.max(50,item.until-Date.now()))}}
+function showQuickReaction(id,text,kind='quick'){
+ const card=[...document.querySelectorAll('.pl[data-player-id]')].find(node=>node.dataset.playerId===String(id));
+ if(kind==='chat')activeChatBubbles.set(String(id),{text,until:Date.now()+5000});
+ if(!card)return;
+ paintPlayerBubble(card,String(id),text,kind);
+}
 function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));showQuickReaction(me,t,'chat');pub('c',m)}
 function sendQuick(t){if(!S)return;const m={id:me,n:++mn,t,kind:'quick'};showQuickReaction(me,t);if(bot)return;out.set(m.n,m);pub('c',m)}
 function onChat(m){if(!S||typeof m.t!=='string')return;const k=m.id+m.n,t=m.t.slice(0,120);
@@ -422,7 +439,8 @@ function cards(s,B){const dice=S.g==='sn'||S.g==='lu',box=el('div','pls');
   c.dataset.playerId=id;c.style.cssText='--c:'+COL[i];
   const who=bot&&id==='bot'?'الروبوت':cleanName(S.names?.[id]||(i===s?playerName:N[i]));
   const tag=el('span','tag',who+(i===s?' (أنت)':''));c.append(tag);
-  if(i===s){const quick=el('div','player-quick');['👏','😂','🔥','يلا!'].forEach(t=>quick.append(btn(t,()=>sendQuick(t))));c.append(quick);}
+  const messageSlot=el('div','player-message-slot');messageSlot.setAttribute('aria-live','polite');c.append(messageSlot);restorePlayerBubble(c,id);
+  if(i===s){const quick=el('div','player-quick');const toggle=btn('😊 رسائل سريعة',()=>{const menu=quick.querySelector('.quick-menu');const open=menu.hidden;menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));},'quick-toggle');toggle.setAttribute('aria-expanded','false');quick.append(toggle);const menu=el('div','quick-menu');menu.hidden=true;['👏','😂','🔥','يلا!'].forEach(t=>menu.append(btn(t,()=>{sendQuick(t);menu.hidden=true;toggle.setAttribute('aria-expanded','false')})));quick.append(menu);c.append(quick);}
   if(S.g==='xo')c.append(mark(i+1));
   else c.append(el('span','player-color',P[i]));
   if(dice){const v=S.dd&&S.dd[i],go=i===s&&S.turn===s&&S.win===null&&S.p.length>1&&!(S.l&&S.l.d);
