@@ -494,6 +494,8 @@ input::placeholder { color: #ada3be; opacity: 1; }
 .game-title-line h1 { margin-inline:0; }
 .chat-toast { display:inline-flex; align-items:center; max-width:min(52vw,420px); padding:7px 12px; border:1px solid #8d79bd88; border-radius:999px; color:#f5edff; background:linear-gradient(120deg,#3b2b59,#242038); font-size:.76rem; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 6px 22px #0003; }
 .chat-toast.show { animation:toast-in .28s ease-out both; }
+.chat-toast.chat-pulse { border-color:#f5cf68; box-shadow:0 0 0 3px #f5cf6830,0 8px 28px #0007; }
+.chat-toast.chat-pulse::before { content:'رسالة جديدة'; margin-inline-end:7px; padding:2px 6px; border-radius:6px; color:#24182e; background:#ffe18a; font-size:.65rem; font-weight:900; }
 @keyframes toast-in { from { opacity:0; transform:translateY(7px) scale(.96) } to { opacity:1; transform:translateY(0) scale(1) } }
 .arena-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
 .arena-actions button { font-size:.78rem; }
@@ -532,3 +534,9 @@ input::placeholder { color: #ada3be; opacity: 1; }
 @media(prefers-reduced-motion:reduce) { .falling-stars i,.win-emoji,.win-card,.chat-toast.show,.quick-reaction.pop-in { animation:none!important; } }
 
 .request-actions { display:flex; gap:9px; margin-top:18px; } .request-actions button { flex:1; }
+
+/* Stronger in-game result entrance */
+.win-celebration.celebrate-now .win-card { animation:win-card-in .55s cubic-bezier(.16,1,.3,1) both, win-glow 1.1s ease-in-out .55s 3 alternate; }
+.win-celebration.is-winner { background:radial-gradient(circle at 50% 42%,#503b20dd,#090711f2 72%); }
+.win-celebration.is-winner .falling-stars i { font-size:2rem; text-shadow:0 0 18px #ffdf70; }
+@keyframes win-glow { from { box-shadow:0 22px 80px #0009,0 0 12px #ffd76a55; } to { box-shadow:0 22px 80px #0009,0 0 42px #ffd76acc; } }
