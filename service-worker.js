@@ -1,4 +1,4 @@
-const CACHE_NAME = 'loabet-els7ab-v2';
+const CACHE_NAME = 'loabet-els7ab-v3';
 const APP_SHELL = [
   './',
   './index.html',

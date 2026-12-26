@@ -117,7 +117,7 @@
       <div class="room-toolbar">
         <div class="room-identity">
           <span class="room-mode" id="room-mode"></span>
-          <h1 id="game-title" tabindex="-1">غرفة اللعب</h1>
+          <div class="game-title-line"><h1 id="game-title" tabindex="-1">غرفة اللعب</h1><span id="chat-toast" class="chat-toast" aria-live="polite" hidden></span></div>
         </div>
         <button id="out" class="secondary" type="button"><span class="icon" aria-hidden="true">logout</span> خروج من اللعب</button>
       </div>
@@ -132,7 +132,6 @@
       <section id="chat" class="room-panel room-chat" aria-labelledby="chat-title">
         <h2 id="chat-title"><span class="icon" aria-hidden="true">chat_bubble</span> دردشة الأوضة</h2>
         <div id="log" role="log" aria-label="رسائل الأوضة"></div>
-        <div id="quick" aria-label="ردود سريعة"></div>
         <form id="chat-form">
           <label class="sr-only" for="txt">الرسالة</label>
           <input id="txt" maxlength="120" placeholder="اكتب رسالة…" autocomplete="off">
@@ -144,6 +143,7 @@
           <div class="arena-heading">
             <div><p id="who"></p><p id="msg" role="status"></p></div>
             <div class="arena-actions">
+              <button class="secondary" id="edit-name" type="button"><span class="icon" aria-hidden="true">edit</span> اسمي</button>
               <button class="secondary" id="help-game" type="button"><span class="icon" aria-hidden="true">help</span> شرح اللعبة</button>
               <button class="secondary" id="new" type="button"><span class="icon" aria-hidden="true">refresh</span> دور جديد</button>
             </div>
@@ -175,6 +175,22 @@
     <div id="game-help-content"></div>
     <button type="button" class="p help-close-action" id="close-game-help-bottom">فهمت، يلا نلعب</button>
   </dialog>
+  <dialog id="game-request-dialog" class="game-help-dialog" aria-labelledby="game-request-title">
+    <div class="help-dialog-head"><h2 id="game-request-title">تغيير اللعبة</h2></div>
+    <p id="game-request-text" class="help-intro">صاحبك بيقترح لعبة جديدة.</p>
+    <div class="request-actions"><button type="button" class="secondary" id="reject-game-request">رفض</button><button type="button" class="p" id="accept-game-request">موافقة</button></div>
+  </dialog>
+  <dialog id="name-dialog" class="game-help-dialog name-dialog" aria-labelledby="name-dialog-title">
+    <div class="help-dialog-head"><h2 id="name-dialog-title">غيّر اسمك في اللعبة</h2><button type="button" class="secondary" id="close-name" aria-label="إغلاق">✕</button></div>
+    <label for="player-name-input">اسم اللاعب</label>
+    <input id="player-name-input" maxlength="16" placeholder="اكتب اسمك" autocomplete="nickname">
+    <p class="help-intro">الاسم هيظهر عندك وعند أصحابك داخل غرفة اللعب.</p>
+    <button type="button" class="p help-close-action" id="save-name">حفظ الاسم</button>
+  </dialog>
+  <div id="win-celebration" class="win-celebration" hidden aria-live="assertive">
+    <div class="win-card"><div id="win-emoji" class="win-emoji">🏆</div><h2 id="win-title">أنت فزت!</h2><p id="win-subtitle">أداء رائع!</p><div id="win-stars" class="win-stars" aria-hidden="true">⭐ ✨ ⭐ ✨ ⭐</div><button id="close-win" class="p" type="button">كمّل اللعب</button></div>
+    <div class="falling-stars" aria-hidden="true"><i>⭐</i><i>✨</i><i>🌟</i><i>⭐</i><i>✨</i><i>🌟</i><i>⭐</i><i>✨</i><i>🌟</i><i>⭐</i></div>
+  </div>
   <footer class="site-footer">
     <div class="shell footer-inner">
       <span>تم تطوير اللعبة بواسطة END/BODA</span>
@@ -189,6 +205,10 @@ const URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'
 const $=i=>document.getElementById(i),enc=new TextEncoder,dec=new TextDecoder;
 const store={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const me=store.get('id')||Math.random().toString(36).slice(2,10);store.set('id',me);
+const savedName=(()=>{try{return localStorage.getItem('loabet-player-name')||''}catch(e){return ''}})();
+let playerName=savedName.trim().slice(0,16)||'لاعب جديد';
+function cleanName(value){return String(value||'').replace(/[<>]/g,'').trim().replace(/\s+/g,' ').slice(0,16)||'لاعب جديد'}
+function persistName(value){playerName=cleanName(value);try{localStorage.setItem('loabet-player-name',playerName)}catch(e){}return playerName}
 const gameButtons = [...document.querySelectorAll('[data-g]')];
 const gameNames = Object.fromEntries(gameButtons.map(button => [button.dataset.g, button.textContent]));
 let bot,bt,ac,ws,host,code,S,pend=null,seq=Date.now(),timers=[],buf=[],roomTrigger;
@@ -224,11 +244,15 @@ function connect(){
 const out=new Map,seen=new Map;let mn=Date.now();
 function line(t,mine){const p=el('p',mine?'me':'',t),g=$('log');g.append(p);g.scrollTop=g.scrollHeight;return p}
 function flush(){for(const m of out.values())pub('c',m)}
-function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));pub('c',m)}
+function showChatToast(label,text){const node=$('chat-toast');node.textContent=label+': '+text;node.hidden=false;node.classList.remove('show');void node.offsetWidth;node.classList.add('show');clearTimeout(chatToastTimer);chatToastTimer=setTimeout(()=>{node.classList.remove('show');setTimeout(()=>{if(!node.classList.contains('show'))node.hidden=true},250)},4200)}
+let chatToastTimer;
+function showQuickReaction(id,text){const card=document.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!card)return;let bubble=card.querySelector('.quick-reaction');if(!bubble){bubble=el('span','quick-reaction');card.append(bubble)}bubble.textContent=text;bubble.classList.remove('pop-in');void bubble.offsetWidth;bubble.classList.add('pop-in');clearTimeout(bubble._timer);bubble._timer=setTimeout(()=>bubble.remove(),2800)}
+function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));showChatToast(playerName,t);pub('c',m)}
+function sendQuick(t){if(!S)return;const m={id:me,n:++mn,t,kind:'quick'};showQuickReaction(me,t);if(bot)return;out.set(m.n,m);pub('c',m)}
 function onChat(m){if(!S||typeof m.t!=='string')return;const k=m.id+m.n,t=m.t.slice(0,120);
- if(m.id===me){if(out.delete(m.n))seen.get(k).textContent=t;return}
- const s=S.p.indexOf(m.id);if(s<0||seen.has(k))return;seen.set(k,line((S.g==='sn'||S.g==='lu'?P[s]:N[s])+': '+t));beep()}
-const hello=()=>pub('a',{id:me,n:pend&&pend.n,x:pend&&pend.x});
+ if(m.id===me){if(out.delete(m.n)){const own=seen.get(k);if(own)own.textContent=t}return}
+ const s=S.p.indexOf(m.id);if(s<0||seen.has(k))return;const sender=cleanName(S.names?.[m.id]||N[s]);if(m.kind==='quick'){seen.set(k,true);showQuickReaction(m.id,t);beep();return}seen.set(k,line(sender+': '+t));showChatToast(sender,t);beep()}
+const hello=()=>pub('a',{id:me,n:pend&&pend.n,x:pend&&pend.x,name:playerName});
 function beep(){try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=520;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
 function best(){const free=S.b.map((v,i)=>v?-1:i).filter(i=>i>=0);
  if(Math.random()>.2)for(const m of[2,1])for(const i of free)if(LINES.some(l=>l.includes(i)&&[...l].every(j=>+j===i||S.b[j]===m)))return i;
@@ -248,21 +272,26 @@ const gameHelp={
 };
 function openGameHelp(){if(!S)return;const data=gameHelp[S.g];if(!data)return;$('game-help-title').textContent='شرح '+data.title;const box=$('game-help-content');box.replaceChildren();const intro=el('p','help-intro',data.intro);box.append(intro);const heading=el('h3','','طريقة اللعب');box.append(heading);const list=el('ol','help-steps');data.steps.forEach(step=>list.append(el('li','',step)));box.append(list);const dlg=$('game-help-dialog');if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');}
 function closeGameHelp(){const dlg=$('game-help-dialog');if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');}
+let gameRequestDecision=null;
+function showGameRequestPrompt(message,decision){$('game-request-text').textContent=message;gameRequestDecision=decision;const d=$('game-request-dialog');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function answerGameRequest(ok){const d=$('game-request-dialog');if(d.open)d.close();else d.removeAttribute('open');const decide=gameRequestDecision;gameRequestDecision=null;if(decide)decide(ok)}
 function requestGameChange(game){if(!S||!['xo','sn','dm','lu','rps'].includes(game)||game===S.g)return;if(bot){apply(me,{t:'g',g:game});return;}if(gameRequestPending||S.gameProposal)return;beep();
  if(host){if(S.p.length<2){apply(me,{t:'g',g:game});return;}S.gameProposal={id:me+'-'+Date.now(),from:me,g:game};S.v++;publish();$('msg').textContent='طلبت تغيير اللعبة. مستني موافقة صاحبك…';return;}
  if(S.p.length<2)return;gameRequestPending=true;gameRequestN=++seq;pub('a',{id:me,n:gameRequestN,x:{t:'grequest',g:game}});setRoomControls(true);$('msg').textContent='طلب تغيير اللعبة اتبعت للمضيف، مستني الموافقة…';}
 function act(x){if(!S)return;beep();if(bot){apply(me,x);if(x.t==='rps')apply('bot',{t:'rps',c:1+(Math.random()*3|0)})}else if(host)apply(me,x);else{pend={n:++seq,x};hello()}}
 function onAction(p){
  if(typeof p.id!=='string')return;
+ if(!S.names)S.names={};if(p.name)S.names[p.id]=cleanName(p.name);
  if(!S.p.includes(p.id)){if(S.p.length>=4)return;S.p.push(p.id);S.pos.push(0);if(S.g==='dm'&&!S.d.c.length)deal();S.was=1;S.v++}
- if(!p.x||p.n<=(S.ack[p.id]||0)){publish();return;}
+ if(!p.x||p.n<=(S.ack[p.id]||0)){S.v++;publish();return;}
  S.ack[p.id]=p.n;
  if(p.x.t==='grequest'){
   const key=p.id+':'+p.n;if(handledGamePrompts.has(key)){publish();return;}handledGamePrompts.add(key);
   const wanted=gameNames[p.x.g]||'اللعبة الجديدة';
-  if(['xo','sn','dm','lu','rps'].includes(p.x.g)&&confirm('صاحبك بيطلب تغيير اللعبة إلى «'+wanted+'». توافق؟')){S.gameProposal=null;reset(p.x.g);$('msg').textContent='تمت الموافقة على تغيير اللعبة.';}else{$('msg').textContent='تم رفض طلب تغيير اللعبة.';}
-  S.v++;publish();return;
+  if(!['xo','sn','dm','lu','rps'].includes(p.x.g)){S.v++;publish();return;}
+  showGameRequestPrompt('صاحبك بيطلب تغيير اللعبة إلى «'+wanted+'». توافق؟',ok=>{if(ok){S.gameProposal=null;reset(p.x.g);$('msg').textContent='تمت الموافقة على تغيير اللعبة.';}else{$('msg').textContent='تم رفض طلب تغيير اللعبة.';}S.v++;publish()});return;
  }
+ if(p.x.t==='rename'){S.names[p.id]=cleanName(p.x.name);S.v++;publish();return;}
  if(p.x.t==='gresponse'){
   if(S.gameProposal&&S.gameProposal.id===p.x.proposalId){const wanted=S.gameProposal.g;S.gameProposal=null;if(p.x.ok&&['xo','sn','dm','lu','rps'].includes(wanted)){reset(wanted);$('msg').textContent='صاحبك وافق على تغيير اللعبة.';}else{$('msg').textContent='صاحبك رفض تغيير اللعبة.';}S.v++;publish();return;}
   publish();return;
@@ -270,12 +299,12 @@ function onAction(p){
  apply(p.id,p.x);
 }
 function onState(s){
- if(S&&s.v<S.v)return;S=s;
+ if(S&&s.v<S.v)return;S=s;if(!S.names)S.names={};if(!S.names[me])S.names[me]=playerName;
  if(pend&&(s.ack[me]||0)>=pend.n)pend=null;
  if(gameRequestPending&&(s.ack[me]||0)>=gameRequestN)gameRequestPending=false;
  if(S.gameProposal&&S.gameProposal.from!==me&&!handledGamePrompts.has(S.gameProposal.id)){
   const proposal=S.gameProposal;handledGamePrompts.add(proposal.id);
-  setTimeout(()=>{if(!S||!S.gameProposal||S.gameProposal.id!==proposal.id)return;const wanted=gameNames[proposal.g]||'اللعبة الجديدة';const ok=confirm('صاحبك بيقترح تغيير اللعبة إلى «'+wanted+'». توافق؟');pub('a',{id:me,n:++seq,x:{t:'gresponse',proposalId:proposal.id,ok}});$('msg').textContent=ok?'وافقت على تغيير اللعبة، جاري التحديث…':'رفضت تغيير اللعبة.';},50);
+  setTimeout(()=>{if(!S||!S.gameProposal||S.gameProposal.id!==proposal.id)return;const wanted=gameNames[proposal.g]||'اللعبة الجديدة';showGameRequestPrompt('صاحبك بيقترح تغيير اللعبة إلى «'+wanted+'». توافق؟',ok=>{pub('a',{id:me,n:++seq,x:{t:'gresponse',proposalId:proposal.id,ok}});$('msg').textContent=ok?'وافقت على تغيير اللعبة، جاري التحديث…':'رفضت تغيير اللعبة.';});},50);
  }
  render();
 }
@@ -334,7 +363,7 @@ const N=['اللاعب ١','اللاعب ٢','اللاعب ٣','اللاعب ٤'
 const rpsNames=['','حجر','ورقة','مقص'];
 function btn(t,f,c){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(c)b.className=c;return b}
 function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e}
-const nm=i=>bot&&i===1?'الروبوت':S.g==='sn'||S.g==='lu'?P[i]:N[i];
+const nm=i=>{const id=S?.p?.[i];return bot&&id==='bot'?'الروبوت':cleanName(S?.names?.[id]||N[i]||'لاعب')};
 function mark(value){
  const piece = el('i', 'piece ' + (value === 1 ? 'cross' : 'circle'));
  piece.setAttribute('aria-hidden', 'true');
@@ -381,19 +410,25 @@ function ludoUI(s,B){const l=S.l,mine=S.turn===s&&S.win===null&&S.p.length>1,mv=
  if(mv.length){B.append(el('p','','اختار القطعة'));mv.forEach(i=>B.append(btn('قطعة '+(i+1),()=>act({t:'lm',i}),'p')))}}
 function cards(s,B){const dice=S.g==='sn'||S.g==='lu',box=el('div','pls');
  S.p.forEach((id,i)=>{if(!dice&&S.g!=='dm'&&i>1)return;const c=el('div','pl'+(S.g!=='rps'&&S.win===null&&S.turn===i?' turn':''));
-  c.style.cssText='--c:'+COL[i];
-  const who=i===s?'إنت':bot?'الروبوت':S.p.length===2?'صاحبك':N[i];
-  c.append(el('span','tag',who));
+  c.dataset.playerId=id;c.style.cssText='--c:'+COL[i];
+  const who=bot&&id==='bot'?'الروبوت':cleanName(S.names?.[id]||(i===s?playerName:N[i]));
+  const tag=el('span','tag',who+(i===s?' (أنت)':''));c.append(tag);
+  if(i===s){const quick=el('div','player-quick');['👏','😂','🔥','يلا!'].forEach(t=>quick.append(btn(t,()=>sendQuick(t))));c.append(quick);}
   if(S.g==='xo')c.append(mark(i+1));
   else c.append(el('span','player-color',P[i]));
   if(dice){const v=S.dd&&S.dd[i],go=i===s&&S.turn===s&&S.win===null&&S.p.length>1&&!(S.l&&S.l.d);
    const d=btn(v?'⚀⚁⚂⚃⚄⚅'[v-1]:'⚄',()=>act({t:'roll'}),'die'+(go?' go':''));d.disabled=!go;d.setAttribute('aria-label',go?'ارمي الزهر':v?'الزهر '+v:'الزهر');c.append(d)}
   box.append(c)});
  B.append(box)}
+let lastCelebratedWin='',winCloseTimer;
+function showWinCelebration(mySeat){const layer=$('win-celebration');if(!layer)return;const won=S.win===mySeat,draw=S.win===-1;layer.classList.toggle('is-winner',won);$('win-emoji').textContent=draw?'🤝':won?'🏆':'💔';$('win-title').textContent=draw?'تعادل!':won?'أنت فزت!':'انتهت الجولة';$('win-subtitle').textContent=draw?'منافسة قوية.. جولة تانية؟':won?'برافو عليك! لعب ممتاز 👏':'حظ أوفر في الجولة الجاية، متستسلمش!';$('win-stars').textContent=draw?'✨ 🤝 ✨':won?'⭐ ✨ 🌟 ⭐ ✨ 🌟 ⭐':'💪 🌟 💪';layer.hidden=false;clearTimeout(winCloseTimer);winCloseTimer=setTimeout(()=>{layer.hidden=true},6500)}
+function closeWin(){ $('win-celebration').hidden=true;clearTimeout(winCloseTimer)}
+function openNameDialog(){if(!S)return;$('player-name-input').value=playerName;const d=$('name-dialog');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function savePlayerName(){const next=persistName($('player-name-input').value);if(!S.names)S.names={};S.names[me]=next;if(bot||host){S.v++;publish()}else pub('a',{id:me,n:++seq,x:{t:'rename',name:next},name:next});$('name-dialog').close?.();$('who').textContent='إنت '+next;render()}
 function render(){
  const s=S.p.indexOf(me),B=$('board');B.textContent='';
  $('game-title').textContent=gameNames[S.g];
- $('who').textContent=(s<0?'مستني الدخول…':'إنت '+(S.g==='sn'||S.g==='lu'?P[s]:N[s]))+(bot?'':' · عدد اللاعبين: '+S.p.length);
+ $('who').textContent=(s<0?'مستني الدخول…':'إنت '+cleanName(S.names?.[me]||playerName))+(bot?'':' · عدد اللاعبين: '+S.p.length);
  setRoomControls(s>=0);
  cards(s,B);
  let m=S.p.length<2?'ابعت الكود لصاحبك، مستنيينه':'';
@@ -428,6 +463,7 @@ function render(){
  if(S.g==='dm'){domUI(s,B);m=end||m||turn}
  const message=pend?'بنبعت حركتك…':gameRequestPending?'طلب تغيير اللعبة مستني موافقة المضيف…':S.gameProposal?'مستني موافقة صاحبك على تغيير اللعبة…':m;
  if($('msg').textContent!==message)$('msg').textContent=message;
+ if(S.win===null)lastCelebratedWin='';else{const key=JSON.stringify([S.g,S.win,S.b,S.pos,S.last,S.d?.c?.length,S.d?.h?.map(hand=>hand.length)]);if(key!==lastCelebratedWin){lastCelebratedWin=key;showWinCelebration(s)}}
 }
 
 function setRoomControls(ready) {
@@ -460,7 +496,7 @@ function showCode() {
 
 function enter(c,h,saved){
  code=c;host=h;pend=null;S=null;gameRequestPending=false;gameRequestN=0;handledGamePrompts.clear();
- if(h){S=saved||{v:Date.now(),g:'xo',p:[me],ack:{},sc:[0,0]};if(!saved)reset('xo')}
+ if(h){S=saved||{v:Date.now(),g:'xo',p:[me],ack:{},sc:[0,0],names:{[me]:playerName}};if(!S.names)S.names={[me]:playerName};S.names[me]=playerName;if(!saved)reset('xo')}
  $('game-title').textContent=h?gameNames[S.g]:'غرفة اللعب';
  $('who').textContent='';
  $('msg').textContent='مستني دخول الأوضة…';
@@ -475,7 +511,7 @@ function enter(c,h,saved){
 
 function startBot(game) {
  gameRequestPending=false;host=true;
- S={v:1,g:game,p:[me,'bot'],ack:{},sc:[0,0]};
+ S={v:1,g:game,p:[me,'bot'],ack:{},sc:[0,0],names:{[me]:playerName,bot:'الروبوت'}};
  reset(game);
  $('game-title').textContent=gameNames[game];
  showRoom(true);
@@ -531,12 +567,14 @@ $('cp').onclick=async()=>{
  }
 };
 $('chat-form').onsubmit=event=>{event.preventDefault();say($('txt').value);$('txt').value=''};
-['😂','👏','🔥','😎','يلا العب!'].forEach(t=>$('quick').append(btn(t,()=>say(t))));
+$('accept-game-request').onclick=()=>answerGameRequest(true);$('reject-game-request').onclick=()=>answerGameRequest(false);
+$('edit-name').onclick=openNameDialog;$('close-name').onclick=()=> $('name-dialog').close();$('save-name').onclick=savePlayerName;$('close-win').onclick=closeWin;
 $('new').onclick=()=>act({t:'new'});
 gameButtons.forEach(b=>b.onclick=()=>requestGameChange(b.dataset.g));
 $('help-game').onclick=openGameHelp;
 $('close-game-help').onclick=closeGameHelp;
 $('close-game-help-bottom').onclick=closeGameHelp;
+$('name-dialog').addEventListener('click',event=>{if(event.target===$('name-dialog'))$('name-dialog').close()});
 $('game-help-dialog').addEventListener('click',event=>{if(event.target===$('game-help-dialog'))closeGameHelp()});
 $('out').onclick=leaveRoom;
 const oh=store.get('host'),oj=store.get('join');
