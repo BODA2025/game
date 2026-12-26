@@ -1,4 +1,4 @@
-const CACHE_NAME = 'loabet-els7ab-v4-update1';
+const CACHE_NAME = 'loabet-els7ab-v4-chatbubble2';
 const APP_SHELL = [
   './',
   './index.html',

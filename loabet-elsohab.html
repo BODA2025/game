@@ -255,12 +255,12 @@ function line(t,mine){const p=el('p',mine?'me':'',t),g=$('log');g.append(p);g.sc
 function flush(){for(const m of out.values())pub('c',m)}
 function showChatToast(label,text){const node=$('chat-toast');node.textContent='💬 '+label+': '+text;node.hidden=false;node.classList.remove('show','chat-pulse');void node.offsetWidth;node.classList.add('show','chat-pulse');clearTimeout(chatToastTimer);chatToastTimer=setTimeout(()=>{node.classList.remove('show','chat-pulse');setTimeout(()=>{if(!node.classList.contains('show'))node.hidden=true},350)},8000)}
 let chatToastTimer;
-function showQuickReaction(id,text){const card=document.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!card)return;let bubble=card.querySelector('.quick-reaction');if(!bubble){bubble=el('span','quick-reaction');card.append(bubble)}bubble.textContent=text;bubble.classList.remove('pop-in');void bubble.offsetWidth;bubble.classList.add('pop-in');clearTimeout(bubble._timer);bubble._timer=setTimeout(()=>bubble.remove(),2800)}
-function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));showChatToast(playerName,t);pub('c',m)}
+function showQuickReaction(id,text,kind='quick'){const card=document.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!card)return;let bubble=card.querySelector('.quick-reaction');if(!bubble){bubble=el('span','quick-reaction');card.append(bubble)}bubble.textContent=text;bubble.classList.toggle('chat-message-bubble',kind==='chat');bubble.classList.remove('pop-in');void bubble.offsetWidth;bubble.classList.add('pop-in');clearTimeout(bubble._timer);bubble._timer=setTimeout(()=>bubble.remove(),kind==='chat'?5000:2800)}
+function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));showQuickReaction(me,t,'chat');pub('c',m)}
 function sendQuick(t){if(!S)return;const m={id:me,n:++mn,t,kind:'quick'};showQuickReaction(me,t);if(bot)return;out.set(m.n,m);pub('c',m)}
 function onChat(m){if(!S||typeof m.t!=='string')return;const k=m.id+m.n,t=m.t.slice(0,120);
  if(m.id===me){if(out.delete(m.n)){const own=seen.get(k);if(own)own.textContent=t}return}
- const s=S.p.indexOf(m.id);if(s<0||seen.has(k))return;const sender=cleanName(S.names?.[m.id]||N[s]);if(m.kind==='quick'){seen.set(k,true);showQuickReaction(m.id,t);beep();return}seen.set(k,line(sender+': '+t));showChatToast(sender,t);beep()}
+ const s=S.p.indexOf(m.id);if(s<0||seen.has(k))return;const sender=cleanName(S.names?.[m.id]||N[s]);if(m.kind==='quick'){seen.set(k,true);showQuickReaction(m.id,t);beep();return}seen.set(k,line(sender+': '+t));showQuickReaction(m.id,t,'chat');beep()}
 const hello=()=>pub('a',{id:me,n:pend&&pend.n,x:pend&&pend.x,name:playerName});
 function beep(){try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=520;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
 function best(){const free=S.b.map((v,i)=>v?-1:i).filter(i=>i>=0);
