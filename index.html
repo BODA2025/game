@@ -129,11 +129,24 @@
         </div>
         <p id="net" class="connection" role="status"></p>
       </div>
+      <section id="chat" class="room-panel room-chat" aria-labelledby="chat-title">
+        <h2 id="chat-title"><span class="icon" aria-hidden="true">chat_bubble</span> دردشة الأوضة</h2>
+        <div id="log" role="log" aria-label="رسائل الأوضة"></div>
+        <div id="quick" aria-label="ردود سريعة"></div>
+        <form id="chat-form">
+          <label class="sr-only" for="txt">الرسالة</label>
+          <input id="txt" maxlength="120" placeholder="اكتب رسالة…" autocomplete="off">
+          <button class="p" id="snd" type="submit" aria-label="ابعت الرسالة"><span class="icon" aria-hidden="true">send</span></button>
+        </form>
+      </section>
       <div class="room-grid">
         <div class="arena">
           <div class="arena-heading">
             <div><p id="who"></p><p id="msg" role="status"></p></div>
-            <button class="secondary" id="new" type="button"><span class="icon" aria-hidden="true">refresh</span> دور جديد</button>
+            <div class="arena-actions">
+              <button class="secondary" id="help-game" type="button"><span class="icon" aria-hidden="true">help</span> شرح اللعبة</button>
+              <button class="secondary" id="new" type="button"><span class="icon" aria-hidden="true">refresh</span> دور جديد</button>
+            </div>
           </div>
           <div id="board"></div>
         </div>
@@ -149,23 +162,27 @@
               <button data-g="rps" type="button">حجر ورقة مقص</button>
             </div>
           </nav>
-          <section id="chat" class="room-panel" aria-labelledby="chat-title">
-            <h2 id="chat-title"><span class="icon" aria-hidden="true">chat_bubble</span> دردشة الأوضة</h2>
-            <div id="log" role="log" aria-label="رسائل الأوضة"></div>
-            <div id="quick" aria-label="ردود سريعة"></div>
-            <form id="chat-form">
-              <label class="sr-only" for="txt">الرسالة</label>
-              <input id="txt" maxlength="120" placeholder="اكتب رسالة…" autocomplete="off">
-              <button class="p" id="snd" type="submit" aria-label="ابعت الرسالة"><span class="icon" aria-hidden="true">send</span></button>
-            </form>
-          </section>
         </aside>
       </div>
     </section>
   </main>
 
+  <dialog id="game-help-dialog" class="game-help-dialog" aria-labelledby="game-help-title">
+    <div class="help-dialog-head">
+      <h2 id="game-help-title">شرح اللعبة</h2>
+      <button type="button" class="secondary" id="close-game-help" aria-label="إغلاق الشرح">✕</button>
+    </div>
+    <div id="game-help-content"></div>
+    <button type="button" class="p help-close-action" id="close-game-help-bottom">فهمت، يلا نلعب</button>
+  </dialog>
   <footer class="site-footer">
-    <div class="shell footer-inner"><span>لعبة الصحاب</span><a href="#top">ارجع لفوق <span class="icon" aria-hidden="true">arrow_downward</span></a></div>
+    <div class="shell footer-inner">
+      <span>تم تطوير اللعبة بواسطة END/BODA</span>
+      <div class="footer-links">
+        <a class="developer-whatsapp" href="https://wa.me/201022010316" target="_blank" rel="noopener noreferrer" aria-label="تواصل مع المطور عبر واتساب"><span class="icon" aria-hidden="true">chat</span> واتساب المطور</a>
+        <a href="#top">ارجع لفوق <span class="icon" aria-hidden="true">arrow_upward</span></a>
+      </div>
+    </div>
   </footer>
 <script>
 const URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -175,6 +192,8 @@ const me=store.get('id')||Math.random().toString(36).slice(2,10);store.set('id',
 const gameButtons = [...document.querySelectorAll('[data-g]')];
 const gameNames = Object.fromEntries(gameButtons.map(button => [button.dataset.g, button.textContent]));
 let bot,bt,ac,ws,host,code,S,pend=null,seq=Date.now(),timers=[],buf=[],roomTrigger;
+let gameRequestPending=false,gameRequestN=0;
+const handledGamePrompts=new Set();
 
 const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 function send(head,body){if(!ws||ws.readyState!==1)return;let n=body.length,l=[];do{let d=n%128;n=n/128|0;l.push(n?d|128:d)}while(n);ws.send(new Uint8Array([head,...l,...body]))}
@@ -220,15 +239,45 @@ function botLudo(){const l=S.l;if(!l.d)return{t:'roll'};
  return{t:'lm',i:movable(1).map(i=>[score(i),i]).sort((a,b)=>b[0]-a[0])[0][1]}}
 function think(){clearTimeout(bt);if(S.turn!==1||S.win!==null||S.g==='rps')return;
  bt=setTimeout(()=>{beep();apply('bot',S.g==='xo'?{t:'mv',i:best()}:S.g==='dm'?botDom():S.g==='lu'?botLudo():{t:'roll'})},800)}
+const gameHelp={
+ xo:{title:'إكس أو',intro:'لعبة بين لاعبين: واحد يلعب بعلامة X والتاني بعلامة O.',steps:['كل لاعب يلعب بالتبادل ويحط علامته في خانة فاضية من اللوحة.','حاول تكوّن 3 علامات متتالية أفقيًا أو رأسيًا أو قطريًا.','أول لاعب يكوّن صفًا من 3 علامات يكسب، ولو اللوحة اتمَلَت من غير فائز تبقى تعادل.']},
+ sn:{title:'سلم وتعبان',intro:'سباق للوصول إلى المربع رقم 100 قبل باقي اللاعبين.',steps:['في دورك اضغط على النرد علشان ترميه وتتحرك بعدد الخانات الظاهر.','لو وقفت على بداية سلم تطلع للمربع الأعلى، ولو وقفت على رأس تعبان تنزل للمربع الأقل.','لازم توصل إلى 100 علشان تكسب. اللعب بالتبادل بين اللاعبين.']},
+ dm:{title:'دومينو',intro:'حاول تخلّص قطع الدومينو اللي معاك قبل منافسك.',steps:['كل لاعب يبدأ بقطع دومينو، واللعب يبدأ بالقطعة المناسبة حسب قواعد الجولة.','اختار قطعة من إيدك يكون أحد طرفيها مطابقًا لأحد طرفي السلسلة المفتوحة.','لو مفيش قطعة مناسبة اسحب من السحب، أو فوّت دورك لو السحب خلص. أول لاعب يخلّص قطعه يكسب؛ ولو اللعب اتقفل، الأقل في مجموع النقاط يكسب.']},
+ lu:{title:'لودو',intro:'حرّك قطعك على المسار وحاول توصل الأربع قطع إلى منطقة النهاية.',steps:['ارمِ الزهر في دورك. تحتاج إلى رقم 6 لإخراج قطعة من البيت.','بعد خروج القطعة، اختار القطعة اللي هتتحرك بعدد خطوات الزهر.','لو وقفت على خانة فيها قطعة منافس، ترجعها إلى البيت، مع مراعاة خانات الأمان.','أول لاعب يوصل كل قطعه إلى النهاية يفوز.']},
+ rps:{title:'حجر ورقة مقص',intro:'اختار حركة سرًا، وبعدها النتيجة بتظهر لما اللاعب التاني يختار.',steps:['الحجر يكسب المقص.','المقص يكسب الورقة.','الورقة تكسب الحجر.','لو اخترتوا نفس الحركة تكون الجولة تعادل.']}
+};
+function openGameHelp(){if(!S)return;const data=gameHelp[S.g];if(!data)return;$('game-help-title').textContent='شرح '+data.title;const box=$('game-help-content');box.replaceChildren();const intro=el('p','help-intro',data.intro);box.append(intro);const heading=el('h3','','طريقة اللعب');box.append(heading);const list=el('ol','help-steps');data.steps.forEach(step=>list.append(el('li','',step)));box.append(list);const dlg=$('game-help-dialog');if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');}
+function closeGameHelp(){const dlg=$('game-help-dialog');if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');}
+function requestGameChange(game){if(!S||!['xo','sn','dm','lu','rps'].includes(game)||game===S.g)return;if(bot){apply(me,{t:'g',g:game});return;}if(gameRequestPending||S.gameProposal)return;beep();
+ if(host){if(S.p.length<2){apply(me,{t:'g',g:game});return;}S.gameProposal={id:me+'-'+Date.now(),from:me,g:game};S.v++;publish();$('msg').textContent='طلبت تغيير اللعبة. مستني موافقة صاحبك…';return;}
+ if(S.p.length<2)return;gameRequestPending=true;gameRequestN=++seq;pub('a',{id:me,n:gameRequestN,x:{t:'grequest',g:game}});setRoomControls(true);$('msg').textContent='طلب تغيير اللعبة اتبعت للمضيف، مستني الموافقة…';}
 function act(x){if(!S)return;beep();if(bot){apply(me,x);if(x.t==='rps')apply('bot',{t:'rps',c:1+(Math.random()*3|0)})}else if(host)apply(me,x);else{pend={n:++seq,x};hello()}}
 function onAction(p){
  if(typeof p.id!=='string')return;
  if(!S.p.includes(p.id)){if(S.p.length>=4)return;S.p.push(p.id);S.pos.push(0);if(S.g==='dm'&&!S.d.c.length)deal();S.was=1;S.v++}
- if(p.x&&p.n>(S.ack[p.id]||0)){S.ack[p.id]=p.n;apply(p.id,p.x)}else publish();
+ if(!p.x||p.n<=(S.ack[p.id]||0)){publish();return;}
+ S.ack[p.id]=p.n;
+ if(p.x.t==='grequest'){
+  const key=p.id+':'+p.n;if(handledGamePrompts.has(key)){publish();return;}handledGamePrompts.add(key);
+  const wanted=gameNames[p.x.g]||'اللعبة الجديدة';
+  if(['xo','sn','dm','lu','rps'].includes(p.x.g)&&confirm('صاحبك بيطلب تغيير اللعبة إلى «'+wanted+'». توافق؟')){S.gameProposal=null;reset(p.x.g);$('msg').textContent='تمت الموافقة على تغيير اللعبة.';}else{$('msg').textContent='تم رفض طلب تغيير اللعبة.';}
+  S.v++;publish();return;
+ }
+ if(p.x.t==='gresponse'){
+  if(S.gameProposal&&S.gameProposal.id===p.x.proposalId){const wanted=S.gameProposal.g;S.gameProposal=null;if(p.x.ok&&['xo','sn','dm','lu','rps'].includes(wanted)){reset(wanted);$('msg').textContent='صاحبك وافق على تغيير اللعبة.';}else{$('msg').textContent='صاحبك رفض تغيير اللعبة.';}S.v++;publish();return;}
+  publish();return;
+ }
+ apply(p.id,p.x);
 }
 function onState(s){
  if(S&&s.v<S.v)return;S=s;
- if(pend&&(s.ack[me]||0)>=pend.n)pend=null;render();
+ if(pend&&(s.ack[me]||0)>=pend.n)pend=null;
+ if(gameRequestPending&&(s.ack[me]||0)>=gameRequestN)gameRequestPending=false;
+ if(S.gameProposal&&S.gameProposal.from!==me&&!handledGamePrompts.has(S.gameProposal.id)){
+  const proposal=S.gameProposal;handledGamePrompts.add(proposal.id);
+  setTimeout(()=>{if(!S||!S.gameProposal||S.gameProposal.id!==proposal.id)return;const wanted=gameNames[proposal.g]||'اللعبة الجديدة';const ok=confirm('صاحبك بيقترح تغيير اللعبة إلى «'+wanted+'». توافق؟');pub('a',{id:me,n:++seq,x:{t:'gresponse',proposalId:proposal.id,ok}});$('msg').textContent=ok?'وافقت على تغيير اللعبة، جاري التحديث…':'رفضت تغيير اللعبة.';},50);
+ }
+ render();
 }
 function reset(g){sel=null;S.g=g;S.b=Array(9).fill(0);S.turn=0;S.pos=S.p.map(()=>0);S.dice=0;S.win=null;S.pick=[0,0];S.last=null;S.d=null;S.dd=[];if(g==='dm')deal();S.l=g==='lu'?{p:S.p.map(()=>[-1,-1,-1,-1]),d:0,last:0}:null}
 function deal(){const k=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)k.push([a,b]);
@@ -377,16 +426,17 @@ function render(){
   m=m||end||(s>1?'إنت بتتفرج':S.pick[s]?'مستني التاني':'اختار');m+=' · النتيجة '+S.sc[0]+' : '+S.sc[1]}
  if(S.g==='lu'){ludoUI(s,B);m=end||m||turn+(S.turn===s?(S.l.d?'، حرك قطعة':'، ارمي الزهر'):'')}
  if(S.g==='dm'){domUI(s,B);m=end||m||turn}
- const message=pend?'بنبعت حركتك…':m;
+ const message=pend?'بنبعت حركتك…':gameRequestPending?'طلب تغيير اللعبة مستني موافقة المضيف…':S.gameProposal?'مستني موافقة صاحبك على تغيير اللعبة…':m;
  if($('msg').textContent!==message)$('msg').textContent=message;
 }
 
 function setRoomControls(ready) {
  $('new').disabled = !ready;
  $('snd').disabled = !ready;
+ $('help-game').disabled = !S;
  for(const button of gameButtons) {
   const active = button.dataset.g === S?.g;
-  button.disabled = !ready;
+  button.disabled = !ready || gameRequestPending || Boolean(S?.gameProposal);
   button.classList.toggle('on', active);
   button.setAttribute('aria-pressed', String(active));
  }
@@ -409,7 +459,7 @@ function showCode() {
 }
 
 function enter(c,h,saved){
- code=c;host=h;pend=null;S=null;
+ code=c;host=h;pend=null;S=null;gameRequestPending=false;gameRequestN=0;handledGamePrompts.clear();
  if(h){S=saved||{v:Date.now(),g:'xo',p:[me],ack:{},sc:[0,0]};if(!saved)reset('xo')}
  $('game-title').textContent=h?gameNames[S.g]:'غرفة اللعب';
  $('who').textContent='';
@@ -424,7 +474,7 @@ function enter(c,h,saved){
 }
 
 function startBot(game) {
- host=true;
+ gameRequestPending=false;host=true;
  S={v:1,g:game,p:[me,'bot'],ack:{},sc:[0,0]};
  reset(game);
  $('game-title').textContent=gameNames[game];
@@ -483,7 +533,11 @@ $('cp').onclick=async()=>{
 $('chat-form').onsubmit=event=>{event.preventDefault();say($('txt').value);$('txt').value=''};
 ['😂','👏','🔥','😎','يلا العب!'].forEach(t=>$('quick').append(btn(t,()=>say(t))));
 $('new').onclick=()=>act({t:'new'});
-gameButtons.forEach(b=>b.onclick=()=>act({t:'g',g:b.dataset.g}));
+gameButtons.forEach(b=>b.onclick=()=>requestGameChange(b.dataset.g));
+$('help-game').onclick=openGameHelp;
+$('close-game-help').onclick=closeGameHelp;
+$('close-game-help-bottom').onclick=closeGameHelp;
+$('game-help-dialog').addEventListener('click',event=>{if(event.target===$('game-help-dialog'))closeGameHelp()});
 $('out').onclick=leaveRoom;
 const oh=store.get('host'),oj=store.get('join');
 if(oh)enter(oh.code,true,oh.S);else if(oj)enter(oj,false);
