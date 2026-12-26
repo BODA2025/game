@@ -1,4 +1,4 @@
-const CACHE_NAME = 'loabet-els7ab-v6-chat-slot-quick-menu';
+const CACHE_NAME = 'loabet-els7ab-v7-mutual-rematch-game-choice';
 const APP_SHELL = [
   './',
   './index.html',

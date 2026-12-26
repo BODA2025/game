@@ -193,7 +193,15 @@
     <div class="request-actions"><button type="button" class="secondary" id="choose-game-now">تغيير اللعبة</button><button type="button" class="p" id="start-game-now">ابدأ جيم جديد</button></div>
   </dialog>
   <div id="win-celebration" class="win-celebration" hidden aria-live="assertive">
-    <div class="win-card"><div id="win-emoji" class="win-emoji">🏆</div><h2 id="win-title">أنت فزت!</h2><p id="win-subtitle">أداء رائع!</p><div id="win-stars" class="win-stars" aria-hidden="true">⭐ ✨ ⭐ ✨ ⭐</div><button id="close-win" class="p" type="button">كمّل اللعب</button></div>
+    <div class="win-card"><div id="win-emoji" class="win-emoji">🏆</div><h2 id="win-title">أنت فزت!</h2><p id="win-subtitle">أداء رائع!</p><div id="win-stars" class="win-stars" aria-hidden="true">⭐ ✨ ⭐ ✨ ⭐</div><div class="next-round-panel">
+      <p class="next-round-hint">اختار اللعبة للجولة الجاية واضغط «كمّل اللعب». الجولة هتبدأ لما صاحبك يوافق ويختار نفس اللعبة.</p>
+      <label for="next-game-select">اللعبة القادمة</label>
+      <select id="next-game-select" class="next-game-select">
+        <option value="xo">إكس أو</option><option value="sn">سلم وتعبان</option><option value="dm">دومينو</option><option value="lu">لودو</option><option value="rps">حجر ورقة مقص</option>
+      </select>
+      <p id="next-game-status" class="next-game-status" aria-live="polite">اختار لعبتك وانتظر اختيار صاحبك.</p>
+      <button id="close-win" class="p" type="button">كمّل اللعب</button>
+    </div></div>
     <div class="falling-stars" aria-hidden="true"><i>⭐</i><i>✨</i><i>🌟</i><i>⭐</i><i>✨</i><i>🌟</i><i>⭐</i><i>✨</i><i>🌟</i><i>⭐</i></div>
   </div>
   <footer class="site-footer">
@@ -317,6 +325,9 @@ function onAction(p){
   if(!['xo','sn','dm','lu','rps'].includes(p.x.g)){S.v++;publish();return;}
   showGameRequestPrompt('صاحبك بيطلب تغيير اللعبة إلى «'+wanted+'». توافق؟',ok=>{if(ok){S.gameProposal=null;reset(p.x.g);$('msg').textContent='تمت الموافقة على تغيير اللعبة.';}else{$('msg').textContent='تم رفض طلب تغيير اللعبة.';}S.v++;publish()});return;
  }
+ if(p.x.t==='next-round'){
+  const nr=ensureNextRound();if(['xo','sn','dm','lu','rps'].includes(p.x.game)){nr.games[p.id]=p.x.game;nr.votes[p.id]=!!p.x.yes;S.v++;publish();tryStartNextRound();nextRoundStatus();render();return;}
+ }
  if(p.x.t==='rename'){S.names[p.id]=cleanName(p.x.name);S.v++;publish();return;}
  if(p.x.t==='gresponse'){
   if(S.gameProposal&&S.gameProposal.id===p.x.proposalId){const wanted=S.gameProposal.g;S.gameProposal=null;if(p.x.ok&&['xo','sn','dm','lu','rps'].includes(wanted)){reset(wanted);$('msg').textContent='صاحبك وافق على تغيير اللعبة.';}else{$('msg').textContent='صاحبك رفض تغيير اللعبة.';}S.v++;publish();return;}
@@ -328,6 +339,7 @@ function onState(s){
  if(S&&s.v<S.v)return;S=s;if(!S.names)S.names={};if(!S.names[me])S.names[me]=playerName;
  if(pend&&(s.ack[me]||0)>=pend.n)pend=null;
  if(gameRequestPending&&(s.ack[me]||0)>=gameRequestN)gameRequestPending=false;
+ if(S.win!==null)nextRoundStatus();
  if(S.gameProposal&&S.gameProposal.from!==me&&!handledGamePrompts.has(S.gameProposal.id)){
   const proposal=S.gameProposal;handledGamePrompts.add(proposal.id);
   setTimeout(()=>{if(!S||!S.gameProposal||S.gameProposal.id!==proposal.id)return;const wanted=gameNames[proposal.g]||'اللعبة الجديدة';showGameRequestPrompt('صاحبك بيقترح تغيير اللعبة إلى «'+wanted+'». توافق؟',ok=>{pub('a',{id:me,n:++seq,x:{t:'gresponse',proposalId:proposal.id,ok}});$('msg').textContent=ok?'وافقت على تغيير اللعبة، جاري التحديث…':'رفضت تغيير اللعبة.';});},50);
@@ -448,8 +460,12 @@ function cards(s,B){const dice=S.g==='sn'||S.g==='lu',box=el('div','pls');
   box.append(c)});
  B.append(box)}
 let lastCelebratedWin='',winCloseTimer;
-function showWinCelebration(mySeat){const layer=$('win-celebration');if(!layer||!S||S.win===null)return;const won=S.win===mySeat,draw=S.win===-1;layer.classList.toggle('is-winner',won);$('win-emoji').textContent=draw?'🤝':won?'🏆':'💔';$('win-title').textContent=draw?'تعادل!':won?'🎉 أنت فزت! 🎉':'انتهت الجولة';$('win-subtitle').textContent=draw?'منافسة قوية.. جولة تانية؟':won?'مبرووووك! لعبت بامتياز! 🥳':'حظ أوفر! المرة الجاية تكسب 💪';$('win-stars').textContent=draw?'✨ 🤝 ✨':won?'⭐ 🌟 🎊 ⭐ 🌟 🎊 ⭐':'💪 🌟 💪';layer.hidden=false;layer.classList.remove('celebrate-now');void layer.offsetWidth;layer.classList.add('celebrate-now');beep();clearTimeout(winCloseTimer);winCloseTimer=setTimeout(()=>{layer.hidden=true;layer.classList.remove('celebrate-now')},9000)}
-function closeWin(){ $('win-celebration').hidden=true;clearTimeout(winCloseTimer)}
+function ensureNextRound(){if(!S.nextRound)S.nextRound={votes:{},games:{}};if(!S.nextRound.votes)S.nextRound.votes={};if(!S.nextRound.games)S.nextRound.games={};return S.nextRound}
+function nextRoundStatus(){const nr=ensureNextRound(),ids=S.p.slice(0,2),other=ids.find(id=>id!==me);const mine=nr.games[me],theirs=other&&nr.games[other];const myVote=!!nr.votes[me],theirVote=other?!!nr.votes[other]:false;let t='اختار لعبتك واضغط «كمّل اللعب».';if(mine)t='اختيارك: '+(gameNames[mine]||mine)+'. ';if(theirs)t+=(other?cleanName(S.names?.[other]||'صاحبك'):'صاحبك')+' اختار: '+(gameNames[theirs]||theirs)+'.';if(myVote&&!theirVote)t+=' مستني موافقة صاحبك…';else if(!myVote&&theirVote)t+=' صاحبك وافق ومستني موافقتك…';else if(myVote&&theirVote&&mine!==theirs)t+=' اختاروا لعبتين مختلفتين؛ اتفقوا على نفس اللعبة.';else if(myVote&&theirVote&&mine===theirs)t+=' جاري بدء الجولة الجديدة…';$('next-game-status').textContent=t;const select=$('next-game-select');if(select&&mine)select.value=mine}
+function submitNextRound(){if(!S||S.win===null)return;const chosen=$('next-game-select').value;if(!['xo','sn','dm','lu','rps'].includes(chosen))return;if(bot){reset(chosen);render();return;}const nr=ensureNextRound();nr.games[me]=chosen;nr.votes[me]=true;S.v++;if(host){publish();tryStartNextRound()}else{pub('a',{id:me,n:++seq,x:{t:'next-round',game:chosen,yes:true}})}nextRoundStatus()}
+function tryStartNextRound(){if(!host||!S||S.win===null)return;const nr=ensureNextRound(),ids=S.p.slice(0,2);if(ids.length<2||!ids.every(id=>nr.votes[id]&&nr.games[id]))return;if(nr.games[ids[0]]!==nr.games[ids[1]]){nextRoundStatus();return;}const g=nr.games[ids[0]];reset(g);S.nextRound={votes:{},games:{}};S.v++;publish();render()}
+function showWinCelebration(mySeat){const select=$('next-game-select');if(select)select.value=S.g;const layer=$('win-celebration');if(!layer||!S||S.win===null)return;const won=S.win===mySeat,draw=S.win===-1;layer.classList.toggle('is-winner',won);$('win-emoji').textContent=draw?'🤝':won?'🏆':'💔';$('win-title').textContent=draw?'تعادل!':won?'🎉 أنت فزت! 🎉':'انتهت الجولة';$('win-subtitle').textContent=draw?'منافسة قوية.. جولة تانية؟':won?'مبرووووك! لعبت بامتياز! 🥳':'حظ أوفر! المرة الجاية تكسب 💪';$('win-stars').textContent=draw?'✨ 🤝 ✨':won?'⭐ 🌟 🎊 ⭐ 🌟 🎊 ⭐':'💪 🌟 💪';layer.hidden=false;layer.classList.remove('celebrate-now');void layer.offsetWidth;layer.classList.add('celebrate-now');beep();clearTimeout(winCloseTimer);nextRoundStatus()}
+function closeWin(){submitNextRound()}
 function openNameDialog(){if(!S)return;$('player-name-input').value=playerName;const d=$('name-dialog');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function openAfterNameDialog(){const d=$('after-name-dialog');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function savePlayerName(){const next=persistName($('player-name-input').value);if(!S.names)S.names={};S.names[me]=next;if(bot||host){S.v++;publish()}else pub('a',{id:me,n:++seq,x:{t:'rename',name:next},name:next});$('name-dialog').close?.();$('who').textContent='إنت '+next;render();openAfterNameDialog()}
