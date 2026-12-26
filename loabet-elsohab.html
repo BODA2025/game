@@ -235,7 +235,7 @@ function connect(){
   for(;;){let n=0,m=1,i=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);
    if(buf.length<i+n)return;const t=buf[0]>>4,b=buf.slice(i,i+n);buf=buf.slice(i+n);
    if(t===2){clearTimeout(to);send(0x82,[0,1,...str(topic(host?'a':'s')),0,...str(topic('c')),0]);flush();connection('online','متصل');if(host)S.was=1;host?publish():hello()}
-   if(t===3){try{const p=JSON.parse(dec.decode(new Uint8Array(b.slice(2+(b[0]<<8|b[1])))));const L=b[0]<<8|b[1];b[L+1]===99?onChat(p):host?onAction(p):onState(p)}catch(x){}}
+   if(t===3){try{const L=(b[0]<<8)|b[1];const incomingTopic=dec.decode(new Uint8Array(b.slice(2,2+L)));const payload=JSON.parse(dec.decode(new Uint8Array(b.slice(2+L))));if(incomingTopic===topic('c'))onChat(payload);else if(incomingTopic===topic('s')){if(host){/* Host already owns authoritative state. */}else onState(payload)}else if(incomingTopic===topic('a')){if(host)onAction(payload)}}catch(x){console.warn('تعذر قراءة رسالة الغرفة',x)}}
   }};
  w.onclose=()=>{clearTimeout(to);if(w!==ws)return;connection('retrying','الاتصال انقطع، بنحاول تاني…');
   if(host&&S.p.length<2&&!S.was){code=(1-code[0])+code.slice(1);showCode()}
@@ -244,7 +244,7 @@ function connect(){
 const out=new Map,seen=new Map;let mn=Date.now();
 function line(t,mine){const p=el('p',mine?'me':'',t),g=$('log');g.append(p);g.scrollTop=g.scrollHeight;return p}
 function flush(){for(const m of out.values())pub('c',m)}
-function showChatToast(label,text){const node=$('chat-toast');node.textContent=label+': '+text;node.hidden=false;node.classList.remove('show');void node.offsetWidth;node.classList.add('show');clearTimeout(chatToastTimer);chatToastTimer=setTimeout(()=>{node.classList.remove('show');setTimeout(()=>{if(!node.classList.contains('show'))node.hidden=true},250)},4200)}
+function showChatToast(label,text){const node=$('chat-toast');node.textContent='💬 '+label+': '+text;node.hidden=false;node.classList.remove('show','chat-pulse');void node.offsetWidth;node.classList.add('show','chat-pulse');clearTimeout(chatToastTimer);chatToastTimer=setTimeout(()=>{node.classList.remove('show','chat-pulse');setTimeout(()=>{if(!node.classList.contains('show'))node.hidden=true},350)},8000)}
 let chatToastTimer;
 function showQuickReaction(id,text){const card=document.querySelector('[data-player-id="'+CSS.escape(id)+'"]');if(!card)return;let bubble=card.querySelector('.quick-reaction');if(!bubble){bubble=el('span','quick-reaction');card.append(bubble)}bubble.textContent=text;bubble.classList.remove('pop-in');void bubble.offsetWidth;bubble.classList.add('pop-in');clearTimeout(bubble._timer);bubble._timer=setTimeout(()=>bubble.remove(),2800)}
 function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));showChatToast(playerName,t);pub('c',m)}
@@ -421,7 +421,7 @@ function cards(s,B){const dice=S.g==='sn'||S.g==='lu',box=el('div','pls');
   box.append(c)});
  B.append(box)}
 let lastCelebratedWin='',winCloseTimer;
-function showWinCelebration(mySeat){const layer=$('win-celebration');if(!layer)return;const won=S.win===mySeat,draw=S.win===-1;layer.classList.toggle('is-winner',won);$('win-emoji').textContent=draw?'🤝':won?'🏆':'💔';$('win-title').textContent=draw?'تعادل!':won?'أنت فزت!':'انتهت الجولة';$('win-subtitle').textContent=draw?'منافسة قوية.. جولة تانية؟':won?'برافو عليك! لعب ممتاز 👏':'حظ أوفر في الجولة الجاية، متستسلمش!';$('win-stars').textContent=draw?'✨ 🤝 ✨':won?'⭐ ✨ 🌟 ⭐ ✨ 🌟 ⭐':'💪 🌟 💪';layer.hidden=false;clearTimeout(winCloseTimer);winCloseTimer=setTimeout(()=>{layer.hidden=true},6500)}
+function showWinCelebration(mySeat){const layer=$('win-celebration');if(!layer||!S||S.win===null)return;const won=S.win===mySeat,draw=S.win===-1;layer.classList.toggle('is-winner',won);$('win-emoji').textContent=draw?'🤝':won?'🏆':'💔';$('win-title').textContent=draw?'تعادل!':won?'🎉 أنت فزت! 🎉':'انتهت الجولة';$('win-subtitle').textContent=draw?'منافسة قوية.. جولة تانية؟':won?'مبرووووك! لعبت بامتياز! 🥳':'حظ أوفر! المرة الجاية تكسب 💪';$('win-stars').textContent=draw?'✨ 🤝 ✨':won?'⭐ 🌟 🎊 ⭐ 🌟 🎊 ⭐':'💪 🌟 💪';layer.hidden=false;layer.classList.remove('celebrate-now');void layer.offsetWidth;layer.classList.add('celebrate-now');beep();clearTimeout(winCloseTimer);winCloseTimer=setTimeout(()=>{layer.hidden=true;layer.classList.remove('celebrate-now')},9000)}
 function closeWin(){ $('win-celebration').hidden=true;clearTimeout(winCloseTimer)}
 function openNameDialog(){if(!S)return;$('player-name-input').value=playerName;const d=$('name-dialog');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function savePlayerName(){const next=persistName($('player-name-input').value);if(!S.names)S.names={};S.names[me]=next;if(bot||host){S.v++;publish()}else pub('a',{id:me,n:++seq,x:{t:'rename',name:next},name:next});$('name-dialog').close?.();$('who').textContent='إنت '+next;render()}
@@ -463,7 +463,7 @@ function render(){
  if(S.g==='dm'){domUI(s,B);m=end||m||turn}
  const message=pend?'بنبعت حركتك…':gameRequestPending?'طلب تغيير اللعبة مستني موافقة المضيف…':S.gameProposal?'مستني موافقة صاحبك على تغيير اللعبة…':m;
  if($('msg').textContent!==message)$('msg').textContent=message;
- if(S.win===null)lastCelebratedWin='';else{const key=JSON.stringify([S.g,S.win,S.b,S.pos,S.last,S.d?.c?.length,S.d?.h?.map(hand=>hand.length)]);if(key!==lastCelebratedWin){lastCelebratedWin=key;showWinCelebration(s)}}
+ if(S.win===null)lastCelebratedWin='';else{const key=String(S.g)+'|'+String(S.v)+'|'+String(S.win);if(key!==lastCelebratedWin){lastCelebratedWin=key;showWinCelebration(s)}}
 }
 
 function setRoomControls(ready) {
