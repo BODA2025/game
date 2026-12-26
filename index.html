@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100e1c">
+  <meta name="description" content="العب إكس أو ودومينو ولودو وألعاب تانية مع أصحابك أونلاين أو ضد الروبوت.">
+  <title>لعبة الصحاب</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark"><span class="icon" aria-hidden="true">sports_esports</span></span>
+        <span>لعبة الصحاب</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="القائمة الرئيسية">
+        <a class="current" href="#top">الرئيسية</a>
+        <a href="#games">الألعاب</a>
+      </nav>
+      <a class="header-action" id="header-action" href="#play">ابدأ اللعب <span class="icon" aria-hidden="true">arrow_back</span></a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="home">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="hero-label"><span class="icon" aria-hidden="true">bolt</span> ألعاب جماعية أونلاين</div>
+          <h1 id="hero-title">اللعب يحلى<br> <em>مع الصحاب<span>.</span></em></h1>
+          <p>من إكس أو للدومينو، اختار لعبتك المفضّلة واعزم صحابك بكود واحد. ولو لوحدك، الروبوت جاهز يتحدّاك.</p>
+          <div class="hero-actions">
+            <a class="button p" href="#play"><span class="icon" aria-hidden="true">play_arrow</span> يلا نلعب</a>
+            <a class="button secondary" href="#games">شوف الألعاب <span class="icon" aria-hidden="true">arrow_downward</span></a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-inner"></div>
+          <span class="spark spark-one"></span><span class="spark spark-two"></span><span class="spark spark-three"></span>
+          <div class="arcade-board">
+            <span><i class="piece cross"></i></span><span></span><span><i class="piece circle"></i></span>
+            <span></span><span><i class="piece cross"></i></span><span></span>
+            <span><i class="piece circle"></i></span><span></span><span><i class="piece cross"></i></span>
+          </div>
+          <div class="arcade-die"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="arcade-domino"><i></i><i></i></div>
+        </div>
+      </section>
+
+      <section class="home-section" id="play" aria-labelledby="play-title">
+        <div class="section-heading">
+          <h2 id="play-title">هتلعب إزاي؟</h2>
+        </div>
+        <div class="modes">
+          <article class="mode mode-friends">
+            <span class="mode-icon icon" aria-hidden="true">group</span>
+            <div><h3>العب مع صحابك</h3><p>اعمل أوضة وابعت الكود لصحابك.</p></div>
+            <button class="p" id="mk" type="button"><span class="icon" aria-hidden="true">add</span> إنشاء أوضة</button>
+          </article>
+          <article class="mode mode-join">
+            <span class="mode-icon icon" aria-hidden="true">keyboard</span>
+            <div><h3>ادخل أوضة</h3><p>معاك كود من صاحبك؟ اكتبه هنا.</p></div>
+            <form id="join-form" novalidate>
+              <label class="sr-only" for="in">كود الأوضة</label>
+              <input id="in" maxlength="6" placeholder="كود الأوضة" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="join-error">
+              <button id="jn" type="submit">دخول <span class="icon" aria-hidden="true">arrow_back</span></button>
+              <p id="join-error" role="status" hidden></p>
+            </form>
+          </article>
+          <article class="mode mode-bot">
+            <span class="mode-icon icon" aria-hidden="true">smart_toy</span>
+            <div><h3>تحدّى الروبوت</h3><p>العب لوحدك في أي وقت.</p></div>
+            <button class="bot-action" id="bot" type="button"><span class="icon" aria-hidden="true">play_arrow</span> العب ضد الروبوت</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="home-section library" id="games" aria-labelledby="games-title">
+        <div class="section-heading">
+          <h2 id="games-title">الألعاب</h2>
+          <p>اختار لعبة وابدأ جولة ضد الروبوت.</p>
+        </div>
+        <div class="library-grid">
+          <button class="game-tile tile-xo" type="button" data-solo="xo">
+            <span class="tile-art" aria-hidden="true"><i class="piece cross"></i><i class="piece circle"></i></span>
+            <span class="tile-name">إكس أو <span class="icon" aria-hidden="true">arrow_back</span></span>
+          </button>
+          <button class="game-tile tile-sn" type="button" data-solo="sn">
+            <span class="tile-art" aria-hidden="true"><i class="mini-ladder"></i><i class="mini-snake"></i></span>
+            <span class="tile-name">سلم وتعبان <span class="icon" aria-hidden="true">arrow_back</span></span>
+          </button>
+          <button class="game-tile tile-dm" type="button" data-solo="dm">
+            <span class="tile-art" aria-hidden="true"><i class="mini-domino"></i><i class="mini-domino"></i></span>
+            <span class="tile-name">دومينو <span class="icon" aria-hidden="true">arrow_back</span></span>
+          </button>
+          <button class="game-tile tile-lu" type="button" data-solo="lu">
+            <span class="tile-art" aria-hidden="true"><i class="mini-pawn"></i><i class="mini-pawn"></i></span>
+            <span class="tile-name">لودو <span class="icon" aria-hidden="true">arrow_back</span></span>
+          </button>
+          <button class="game-tile tile-rps" type="button" data-solo="rps">
+            <span class="tile-art" aria-hidden="true"><i class="mini-paper"></i><i class="mini-scissors"><b></b><b></b></i></span>
+            <span class="tile-name">حجر ورقة مقص <span class="icon" aria-hidden="true">arrow_back</span></span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <section id="room" class="room" aria-labelledby="game-title" hidden>
+      <div class="room-toolbar">
+        <div class="room-identity">
+          <span class="room-mode" id="room-mode"></span>
+          <h1 id="game-title" tabindex="-1">غرفة اللعب</h1>
+        </div>
+        <button id="out" class="secondary" type="button"><span class="icon" aria-hidden="true">logout</span> خروج من اللعب</button>
+      </div>
+      <div id="bar" class="room-invite">
+        <div class="invite-info">
+          <span>كود الأوضة</span>
+          <span class="code" id="cd" dir="ltr"></span>
+          <button id="cp" class="secondary" type="button"><span class="icon" aria-hidden="true">content_copy</span><span id="copy-label" aria-live="polite">نسخ</span></button>
+        </div>
+        <p id="net" class="connection" role="status"></p>
+      </div>
+      <div class="room-grid">
+        <div class="arena">
+          <div class="arena-heading">
+            <div><p id="who"></p><p id="msg" role="status"></p></div>
+            <button class="secondary" id="new" type="button"><span class="icon" aria-hidden="true">refresh</span> دور جديد</button>
+          </div>
+          <div id="board"></div>
+        </div>
+
+        <aside class="room-side" aria-label="أدوات اللعب">
+          <nav class="room-panel" aria-label="تبديل اللعبة">
+            <h2><span class="icon" aria-hidden="true">grid_view</span> اختار اللعبة</h2>
+            <div class="room-games">
+              <button data-g="xo" type="button">إكس أو</button>
+              <button data-g="sn" type="button">سلم وتعبان</button>
+              <button data-g="dm" type="button">دومينو</button>
+              <button data-g="lu" type="button">لودو</button>
+              <button data-g="rps" type="button">حجر ورقة مقص</button>
+            </div>
+          </nav>
+          <section id="chat" class="room-panel" aria-labelledby="chat-title">
+            <h2 id="chat-title"><span class="icon" aria-hidden="true">chat_bubble</span> دردشة الأوضة</h2>
+            <div id="log" role="log" aria-label="رسائل الأوضة"></div>
+            <div id="quick" aria-label="ردود سريعة"></div>
+            <form id="chat-form">
+              <label class="sr-only" for="txt">الرسالة</label>
+              <input id="txt" maxlength="120" placeholder="اكتب رسالة…" autocomplete="off">
+              <button class="p" id="snd" type="submit" aria-label="ابعت الرسالة"><span class="icon" aria-hidden="true">send</span></button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><span>لعبة الصحاب</span><a href="#top">ارجع لفوق <span class="icon" aria-hidden="true">arrow_downward</span></a></div>
+  </footer>
+<script>
+const URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const $=i=>document.getElementById(i),enc=new TextEncoder,dec=new TextDecoder;
+const store={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const me=store.get('id')||Math.random().toString(36).slice(2,10);store.set('id',me);
+const gameButtons = [...document.querySelectorAll('[data-g]')];
+const gameNames = Object.fromEntries(gameButtons.map(button => [button.dataset.g, button.textContent]));
+let bot,bt,ac,ws,host,code,S,pend=null,seq=Date.now(),timers=[],buf=[],roomTrigger;
+
+const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
+function send(head,body){if(!ws||ws.readyState!==1)return;let n=body.length,l=[];do{let d=n%128;n=n/128|0;l.push(n?d|128:d)}while(n);ws.send(new Uint8Array([head,...l,...body]))}
+const topic=k=>'boda-games/v1/'+code+'/'+k;
+const pub=(k,o,retain)=>send(retain?0x31:0x30,[...str(topic(k)),...enc.encode(JSON.stringify(o))]);
+
+function connection(state, message) {
+ const status = $('net');
+ status.dataset.state = state;
+ status.textContent = message;
+}
+
+function connect(){
+ buf=[];const w=ws=new WebSocket(URLS[+code[0]],'mqtt');w.binaryType='arraybuffer';
+ connection('connecting','جاري الاتصال…');
+ const to=setTimeout(()=>w.close(),12000);
+ w.onopen=()=>send(0x10,[...str('MQTT'),4,2,0,40,...str('bg'+me+Date.now()%1e5)]);
+ w.onmessage=e=>{if(w!==ws)return;buf=buf.concat(Array.from(new Uint8Array(e.data)));
+  for(;;){let n=0,m=1,i=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);
+   if(buf.length<i+n)return;const t=buf[0]>>4,b=buf.slice(i,i+n);buf=buf.slice(i+n);
+   if(t===2){clearTimeout(to);send(0x82,[0,1,...str(topic(host?'a':'s')),0,...str(topic('c')),0]);flush();connection('online','متصل');if(host)S.was=1;host?publish():hello()}
+   if(t===3){try{const p=JSON.parse(dec.decode(new Uint8Array(b.slice(2+(b[0]<<8|b[1])))));const L=b[0]<<8|b[1];b[L+1]===99?onChat(p):host?onAction(p):onState(p)}catch(x){}}
+  }};
+ w.onclose=()=>{clearTimeout(to);if(w!==ws)return;connection('retrying','الاتصال انقطع، بنحاول تاني…');
+  if(host&&S.p.length<2&&!S.was){code=(1-code[0])+code.slice(1);showCode()}
+  setTimeout(()=>{if(w===ws)connect()},2500)};
+}
+const out=new Map,seen=new Map;let mn=Date.now();
+function line(t,mine){const p=el('p',mine?'me':'',t),g=$('log');g.append(p);g.scrollTop=g.scrollHeight;return p}
+function flush(){for(const m of out.values())pub('c',m)}
+function say(t){t=t.trim();if(!t||!S||bot)return;const m={id:me,n:++mn,t};out.set(m.n,m);seen.set(me+m.n,line('⏳ '+t,true));pub('c',m)}
+function onChat(m){if(!S||typeof m.t!=='string')return;const k=m.id+m.n,t=m.t.slice(0,120);
+ if(m.id===me){if(out.delete(m.n))seen.get(k).textContent=t;return}
+ const s=S.p.indexOf(m.id);if(s<0||seen.has(k))return;seen.set(k,line((S.g==='sn'||S.g==='lu'?P[s]:N[s])+': '+t));beep()}
+const hello=()=>pub('a',{id:me,n:pend&&pend.n,x:pend&&pend.x});
+function beep(){try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=520;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
+function best(){const free=S.b.map((v,i)=>v?-1:i).filter(i=>i>=0);
+ if(Math.random()>.2)for(const m of[2,1])for(const i of free)if(LINES.some(l=>l.includes(i)&&[...l].every(j=>+j===i||S.b[j]===m)))return i;
+ return free.includes(4)&&Math.random()>.4?4:free[Math.random()*free.length|0]}
+function botDom(){let r={t:'draw'},top=-1;S.d.h[1].forEach((t,i)=>{if(can(t)&&t[0]+t[1]>top){top=t[0]+t[1];r={t:'dp',i,side:fits(t,1)?1:0}}});return r}
+function botLudo(){const l=S.l;if(!l.d)return{t:'roll'};
+ const score=i=>{const p=l.p[1][i],n=p<0?0:p+l.d;return(n===56?300:0)+(hits(1,n).length?200:0)+(p<0?100:n)+Math.random()*30};
+ return{t:'lm',i:movable(1).map(i=>[score(i),i]).sort((a,b)=>b[0]-a[0])[0][1]}}
+function think(){clearTimeout(bt);if(S.turn!==1||S.win!==null||S.g==='rps')return;
+ bt=setTimeout(()=>{beep();apply('bot',S.g==='xo'?{t:'mv',i:best()}:S.g==='dm'?botDom():S.g==='lu'?botLudo():{t:'roll'})},800)}
+function act(x){if(!S)return;beep();if(bot){apply(me,x);if(x.t==='rps')apply('bot',{t:'rps',c:1+(Math.random()*3|0)})}else if(host)apply(me,x);else{pend={n:++seq,x};hello()}}
+function onAction(p){
+ if(typeof p.id!=='string')return;
+ if(!S.p.includes(p.id)){if(S.p.length>=4)return;S.p.push(p.id);S.pos.push(0);if(S.g==='dm'&&!S.d.c.length)deal();S.was=1;S.v++}
+ if(p.x&&p.n>(S.ack[p.id]||0)){S.ack[p.id]=p.n;apply(p.id,p.x)}else publish();
+}
+function onState(s){
+ if(S&&s.v<S.v)return;S=s;
+ if(pend&&(s.ack[me]||0)>=pend.n)pend=null;render();
+}
+function reset(g){sel=null;S.g=g;S.b=Array(9).fill(0);S.turn=0;S.pos=S.p.map(()=>0);S.dice=0;S.win=null;S.pick=[0,0];S.last=null;S.d=null;S.dd=[];if(g==='dm')deal();S.l=g==='lu'?{p:S.p.map(()=>[-1,-1,-1,-1]),d:0,last:0}:null}
+function deal(){const k=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)k.push([a,b]);
+ for(let i=k.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[k[i],k[j]]=[k[j],k[i]]}
+ const hs=S.p.map(()=>k.splice(0,7));let top=-1;S.turn=0;
+ hs.forEach((x,p)=>x.forEach(([a,b])=>{if(a===b&&a>top){top=a;S.turn=p}}));
+ S.d={h:hs,k,c:[],pass:0}}
+const ends=()=>S.d.c.length?[S.d.c[0][0],S.d.c[S.d.c.length-1][1]]:null;
+const fits=(t,side)=>{const e=ends();return!e||t.includes(e[side])};
+const can=t=>fits(t,0)||fits(t,1);
+const sum=x=>x.reduce((a,t)=>a+t[0]+t[1],0);
+const SAFE=[0,8,13,21,26,34,39,47],COL=['#ff2d4a','#1677ff','#0b8f4a','#8b2be2'];
+const cell=(s,p)=>(s*13+p)%52;
+function movable(s){const l=S.l,d=l.d;return d?l.p[s].map((p,i)=>(p<0?d===6:p+d<=56)?i:-1).filter(i=>i>=0):[]}
+const hits=(s,p)=>p>=0&&p<=50&&!SAFE.includes(cell(s,p))?S.l.p.flatMap((t,o)=>o===s?[]:t.map((q,j)=>q>=0&&q<=50&&cell(o,q)===cell(s,p)?[o,j]:null).filter(x=>x)):[];
+function ludo(s,a){const l=S.l;if(S.win!==null||s!==S.turn||S.p.length<2)return;
+ while(l.p.length<S.p.length)l.p.push([-1,-1,-1,-1]);
+ const next=six=>{l.d=0;if(!six)S.turn=(s+1)%S.p.length};
+ if(a.t==='roll'&&!l.d){l.d=S.dd[s]=1+Math.random()*6|0;if(!movable(s).length)next(l.d===6)}
+ else if(a.t==='lm'&&movable(s).includes(a.i)){const t=l.p[s],n=t[a.i]<0?0:t[a.i]+l.d,k=hits(s,n);t[a.i]=n;k.forEach(([o,j])=>l.p[o][j]=-1);
+  if(t.every(p=>p===56))S.win=s;next(l.d===6||k.length||n===56)}}
+function dom(s,a){const d=S.d,hand=d.h[s];if(!hand||S.win!==null||s!==S.turn||S.p.length<2)return;
+ if(a.t==='dp'){const t=hand[a.i],side=a.side?1:0;if(!t||!fits(t,side))return;
+  const e=ends();let[x,y]=t;if(e&&(side?x!==e[1]:y!==e[0]))[x,y]=[y,x];
+  side?d.c.push([x,y]):d.c.unshift([x,y]);hand.splice(a.i,1);d.pass=0;
+  if(!hand.length){S.win=s;return}}
+ else{if(hand.some(can))return;if(d.k.length){hand.push(d.k.pop());return}
+  if(++d.pass>=d.h.length){const v=d.h.map(sum),m=Math.min(...v);S.win=v.filter(n=>n===m).length>1?-1:v.indexOf(m);return}}
+ S.turn=(s+1)%d.h.length}
+const JUMP={4:14,9:31,21:42,28:84,51:67,71:91,80:99,17:7,54:34,62:19,64:60,87:24,93:73,95:75,98:79};
+const LINES=['012','345','678','036','147','258','048','246'];
+function apply(id,a){
+ const s=S.p.indexOf(id);if(s<0)return;
+ if(a.t==='g'&&['xo','sn','rps','dm','lu'].includes(a.g))reset(a.g);
+ else if(a.t==='new')reset(S.g);
+ else if(a.t==='mv'&&S.g==='xo'&&s===S.turn&&s<2&&S.win===null&&S.b[a.i]===0){
+  S.b[a.i]=s+1;
+  if(LINES.some(l=>[...l].every(i=>S.b[i]===s+1)))S.win=s;else if(!S.b.includes(0))S.win=-1;else S.turn=1-s}
+ else if(a.t==='roll'&&S.g==='sn'&&s===S.turn&&S.win===null&&S.p.length>1){
+  const d=S.dd[s]=1+Math.random()*6|0;let n=S.pos[s]+d;
+  if(n<=100)S.pos[s]=JUMP[n]||n;
+  if(S.pos[s]===100)S.win=s;else if(d!==6)S.turn=(s+1)%S.p.length}
+ else if(a.t==='rps'&&S.g==='rps'&&s<2&&[1,2,3].includes(a.c)&&!S.pick[s]){
+  if(S.win!==null){S.win=null;S.last=null}
+  S.pick[s]=a.c;S.hide=S.hide||{};S.hide[s]=a.c;S.pick[s]=9;
+  if(S.pick[0]&&S.pick[1]){const x=S.hide[0],y=S.hide[1];S.last=[x,y];S.win=x===y?-1:(x-y+3)%3===1?0:1;if(S.win>=0)S.sc[S.win]++;S.pick=[0,0];S.hide={}}}
+ else if(S.g==='dm'&&(a.t==='dp'||a.t==='draw'))dom(s,a);
+ else if(S.g==='lu')ludo(s,a);
+ S.v++;publish();
+}
+function publish(){const{hide,...pubS}=S;pub('s',pubS,true);if(!bot)store.set('host',{code,S});render();if(bot)think()}
+
+const N=['اللاعب ١','اللاعب ٢','اللاعب ٣','اللاعب ٤'],P=['الأحمر','الأزرق','الأخضر','البنفسجي'],H=['','✊','✋','✌️'];
+const rpsNames=['','حجر','ورقة','مقص'];
+function btn(t,f,c){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(c)b.className=c;return b}
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e}
+const nm=i=>bot&&i===1?'الروبوت':S.g==='sn'||S.g==='lu'?P[i]:N[i];
+function mark(value){
+ const piece = el('i', 'piece ' + (value === 1 ? 'cross' : 'circle'));
+ piece.setAttribute('aria-hidden', 'true');
+ return piece;
+}
+function xy(n){const r=(n-1)/10|0,c=(n-1)%10;return[(r%2?9-c:c)*10+5,95-r*10]}
+function art(){let s='';for(const k in JUMP){const[x,y]=xy(+k),[u,v]=xy(JUMP[k]);
+ if(JUMP[k]>k){const dx=v-y,dy=x-u,L=2/Math.hypot(dx,dy),a=dx*L,b=dy*L;let d=`M${x+a} ${y+b}L${u+a} ${v+b}M${x-a} ${y-b}L${u-a} ${v-b}`;
+  for(let t=.1;t<1;t+=.15){const p=x+(u-x)*t,q=y+(v-y)*t;d+=`M${p+a} ${q+b}L${p-a} ${q-b}`}
+  s+=`<path d="${d}" stroke="#8a4b12" stroke-width="1" fill="none" opacity=".85"/>`}
+ else s+=`<path d="M${x} ${y}C${x+14} ${(y+v)/2} ${u-14} ${(y+v)/2} ${u} ${v}" stroke="${k%2?'#12a150':'#e0384f'}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".85"/><circle cx="${x}" cy="${y}" r="2.4" fill="#1b1240"/>`}
+ S.pos.forEach((p,i)=>{if(p){const[x,y]=xy(Number(p));s+=`<circle cx="${x+(i%2?2:-2)}" cy="${y+(i>1?2:-2)}" r="2.8" fill="${['#ff2d4a','#1677ff','#0b8f4a','#8b2be2'][i]}" stroke="#fff" stroke-width=".8"/>`}});
+ return`<svg viewBox="0 0 100 100">${s}</svg>`}
+const PIP=['','4','08','048','0268','02468','023568'];
+function tile([a,b]){const t=el('span','t');for(const v of[a,b]){const f=el('i');for(let n=0;n<9;n++)f.append(el('b',(PIP[v]||'').includes(String(n))?'d':''));t.append(f)}return t}
+let sel=null;
+function domUI(s,B){const d=S.d,line=el('div','line');d.c.forEach(t=>line.append(tile(t)));B.append(line);
+ B.append(el('p','',d.h.map((x,i)=>nm(i)+': '+x.length).join(' | ')+' | السحب: '+d.k.length));
+ const hand=d.h[s];if(!hand){B.append(el('p','','دوس «دور جديد» عشان تاخد ورقك'));return}
+ const mine=S.turn===s&&S.win===null&&S.p.length>1,box=el('div','hand');
+ hand.forEach((t,i)=>{const b=btn('',()=>{if(!mine||!can(t))return;const e=ends();
+   if(e&&e[0]!==e[1]&&fits(t,0)&&fits(t,1)){sel=i;render()}else{sel=null;act({t:'dp',i,side:fits(t,1)?1:0})}},mine&&can(t)?'ok':'');b.disabled=!mine||!can(t);b.setAttribute('aria-label','قطعة '+t.join(' و'));b.append(tile(t));box.append(b)});
+ B.append(box);
+ if(mine&&sel!==null&&hand[sel]){const i=sel;B.append(el('p','','تحطها فين؟'),btn('الشمال',()=>{sel=null;act({t:'dp',i,side:0})}),btn('اليمين',()=>{sel=null;act({t:'dp',i,side:1})}))}
+ if(mine&&!hand.some(can))B.append(btn(d.k.length?'اسحب ورقة':'فوّت دورك',()=>act({t:'draw'}),'p'))}
+const TR=[];
+{const run=(c,r,dc,dr,n)=>{for(let i=0;i<n;i++)TR.push([c+dc*i,r+dr*i])};
+[[1,6,1,0,5],[6,5,0,-1,6],[7,0,0,0,1],[8,0,0,1,6],[9,6,1,0,6],[14,7,0,0,1],[14,8,0,0,1],[13,8,-1,0,5],[8,9,0,1,6],[7,14,0,0,1],[6,14,0,-1,6],[5,8,-1,0,6],[0,7,0,0,1],[0,6,0,0,1]].forEach(x=>run(...x))}
+const lane=(s,k)=>[[k,7],[7,k],[14-k,7],[7,14-k]][s],YARD=[[0,0],[9,0],[9,9],[0,9]];
+function spot(s,p,i){if(p<0)return[YARD[s][0]+2+(i%2)*2,YARD[s][1]+2+(i>1?2:0)];
+ if(p===56)return[[6.6,7.5],[7.5,6.6],[8.4,7.5],[7.5,8.4]][s];
+ const[c,r]=p<=50?TR[cell(s,p)]:lane(s,p-50);return[c+.5+(i%2?.12:-.12),r+.5+(i>1?.12:-.12)]}
+function ludoUI(s,B){const l=S.l,mine=S.turn===s&&S.win===null&&S.p.length>1,mv=mine?movable(s):[];
+ const sq=(x,y,f,w=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="${f}" stroke="#3a2470" stroke-width=".04"/>`;
+ let v=sq(0,0,'#fff4dc',15);
+ YARD.forEach(([x,y],i)=>{v+=sq(x,y,COL[i],6)+sq(x+1,y+1,'#fff4dc',4);for(let k=1;k<6;k++){const[c,r]=lane(i,k);v+=sq(c,r,COL[i])}});
+ TR.forEach(([c,r],n)=>{v+=sq(c,r,n%13?'#fff4dc':COL[n/13]);if(SAFE.includes(n))v+=`<text x="${c+.5}" y="${r+.82}" font-size=".9" text-anchor="middle" fill="#8a6d00">★</text>`});
+ v+=sq(6,6,'#ffc93c',3);
+ l.p.forEach((t,o)=>t.forEach((p,i)=>{const[x,y]=spot(o,Number(p),i),on=o===s&&mv.includes(i);
+  v+=`<g data-i="${on?i:''}"><circle cx="${x}" cy="${y}" r=".42" fill="${COL[o]}" stroke="${on?'#ffc93c':'#fff'}" stroke-width="${on?.18:.09}"/><text x="${x}" y="${y+.17}" font-size=".5" text-anchor="middle" fill="#fff">${i+1}</text></g>`}));
+ const g=el('div');g.innerHTML=`<svg class="ludo-board" viewBox="0 0 15 15" direction="ltr" role="img" aria-label="لوحة لودو">${v}</svg>`;
+ g.onclick=e=>{const t=e.target.closest('[data-i]');if(t&&t.dataset.i!=='')act({t:'lm',i:+t.dataset.i})};
+ B.append(g);
+ if(mv.length){B.append(el('p','','اختار القطعة'));mv.forEach(i=>B.append(btn('قطعة '+(i+1),()=>act({t:'lm',i}),'p')))}}
+function cards(s,B){const dice=S.g==='sn'||S.g==='lu',box=el('div','pls');
+ S.p.forEach((id,i)=>{if(!dice&&S.g!=='dm'&&i>1)return;const c=el('div','pl'+(S.g!=='rps'&&S.win===null&&S.turn===i?' turn':''));
+  c.style.cssText='--c:'+COL[i];
+  const who=i===s?'إنت':bot?'الروبوت':S.p.length===2?'صاحبك':N[i];
+  c.append(el('span','tag',who));
+  if(S.g==='xo')c.append(mark(i+1));
+  else c.append(el('span','player-color',P[i]));
+  if(dice){const v=S.dd&&S.dd[i],go=i===s&&S.turn===s&&S.win===null&&S.p.length>1&&!(S.l&&S.l.d);
+   const d=btn(v?'⚀⚁⚂⚃⚄⚅'[v-1]:'⚄',()=>act({t:'roll'}),'die'+(go?' go':''));d.disabled=!go;d.setAttribute('aria-label',go?'ارمي الزهر':v?'الزهر '+v:'الزهر');c.append(d)}
+  box.append(c)});
+ B.append(box)}
+function render(){
+ const s=S.p.indexOf(me),B=$('board');B.textContent='';
+ $('game-title').textContent=gameNames[S.g];
+ $('who').textContent=(s<0?'مستني الدخول…':'إنت '+(S.g==='sn'||S.g==='lu'?P[s]:N[s]))+(bot?'':' · عدد اللاعبين: '+S.p.length);
+ setRoomControls(s>=0);
+ cards(s,B);
+ let m=S.p.length<2?'ابعت الكود لصاحبك، مستنيينه':'';
+ const end=S.win===null?'':S.win===-1?'تعادل':S.win===s?'كسبت الجولة!':'الكسبان: '+nm(S.win);
+ const turn=S.turn===s?'دورك':'دور '+nm(S.turn);
+ if(S.g==='xo'){const g=el('div','g x');g.style.gridTemplateColumns='repeat(3,1fr)';
+  const winningLine = S.win >= 0 && S.win !== null ? LINES.find(line => [...line].every(i => S.b[i] === S.win+1)) : '';
+  S.b.forEach((v,i)=>{
+   const cell=btn('',()=>act({t:'mv',i}),winningLine?.includes(String(i))?'win-cell':'');
+   cell.setAttribute('aria-label','خانة '+(i+1)+'، '+(['فاضية','إكس','أو'][v]));
+   cell.disabled=Boolean(v)||S.turn!==s||S.win!==null||Boolean(pend);
+   if(v)cell.append(mark(v));
+   g.append(cell);
+  });B.append(g);m=end||m||turn}
+ if(S.g==='sn'){const g=el('div','g s');g.style.gridTemplateColumns='repeat(10,1fr)';
+  for(let r=9;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?10-c:c+1);g.append(el('div','',String(n)))}
+  g.insertAdjacentHTML('beforeend',art());
+  B.append(g);
+  m=end||m||turn;m+=' · '+S.pos.map((p,i)=>P[i]+' '+p).join('، ')}
+ if(S.g==='rps'){
+  if(S.last){const result=el('div','vs',H[S.last[0]]+' · '+H[S.last[1]]);result.setAttribute('role','img');result.setAttribute('aria-label',rpsNames[S.last[0]]+' ضد '+rpsNames[S.last[1]]);B.append(result)}
+  const r=el('div','rps');
+  [1,2,3].forEach(c=>{
+   const option=btn('',()=>act({t:'rps',c}));
+   const symbol=el('span','rps-symbol',H[c]);symbol.setAttribute('aria-hidden','true');
+   option.append(symbol,el('span','',rpsNames[c]));
+   option.disabled=s<0||s>1||Boolean(S.pick[s]);
+   r.append(option);
+  });B.append(r);
+  m=m||end||(s>1?'إنت بتتفرج':S.pick[s]?'مستني التاني':'اختار');m+=' · النتيجة '+S.sc[0]+' : '+S.sc[1]}
+ if(S.g==='lu'){ludoUI(s,B);m=end||m||turn+(S.turn===s?(S.l.d?'، حرك قطعة':'، ارمي الزهر'):'')}
+ if(S.g==='dm'){domUI(s,B);m=end||m||turn}
+ const message=pend?'بنبعت حركتك…':m;
+ if($('msg').textContent!==message)$('msg').textContent=message;
+}
+
+function setRoomControls(ready) {
+ $('new').disabled = !ready;
+ $('snd').disabled = !ready;
+ for(const button of gameButtons) {
+  const active = button.dataset.g === S?.g;
+  button.disabled = !ready;
+  button.classList.toggle('on', active);
+  button.setAttribute('aria-pressed', String(active));
+ }
+}
+
+function showRoom(isBot) {
+ bot = isBot;
+ roomTrigger = $('home').contains(document.activeElement) ? document.activeElement : null;
+ $('home').hidden = $('site-nav').hidden = $('header-action').hidden = true;
+ $('bar').hidden = $('chat').hidden = isBot;
+ $('room').hidden = false;
+ $('room-mode').textContent = isBot ? 'لعب ضد الروبوت' : 'لعب مع الصحاب';
+ window.scrollTo({top:0,behavior:'instant'});
+ $('game-title').focus({preventScroll:true});
+}
+
+function showCode() {
+ $('cd').textContent = code;
+ $('copy-label').textContent = 'نسخ';
+}
+
+function enter(c,h,saved){
+ code=c;host=h;pend=null;S=null;
+ if(h){S=saved||{v:Date.now(),g:'xo',p:[me],ack:{},sc:[0,0]};if(!saved)reset('xo')}
+ $('game-title').textContent=h?gameNames[S.g]:'غرفة اللعب';
+ $('who').textContent='';
+ $('msg').textContent='مستني دخول الأوضة…';
+ showCode();
+ showRoom(false);
+ setRoomControls(h);
+ if(h)render();
+ connect();
+ timers=[setInterval(()=>send(0xC0,[]),20000),setInterval(()=>{if(!host&&(pend||!S||!S.p.includes(me)))hello()},3000),setInterval(flush,4000)];
+ store.set('join',h?null:c);
+}
+
+function startBot(game) {
+ host=true;
+ S={v:1,g:game,p:[me,'bot'],ack:{},sc:[0,0]};
+ reset(game);
+ $('game-title').textContent=gameNames[game];
+ showRoom(true);
+ render();
+}
+
+function leaveRoom() {
+ const previousSocket = ws;
+ ws = S = pend = null;
+ previousSocket?.close();
+ clearTimeout(bt);
+ timers.forEach(clearInterval);
+ timers = [];
+ out.clear();
+ seen.clear();
+ $('log').replaceChildren();
+ $('board').replaceChildren();
+ $('txt').value = '';
+ $('room').hidden = true;
+ $('home').hidden = $('site-nav').hidden = $('header-action').hidden = false;
+ store.set('host',null);
+ store.set('join',null);
+ (roomTrigger || $('bot')).focus();
+}
+
+const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+$('bot').onclick=()=>startBot('xo');
+document.querySelectorAll('[data-solo]').forEach(button=>button.onclick=()=>startBot(button.dataset.solo));
+$('mk').onclick=()=>enter('0'+Array.from({length:5},()=>A[Math.random()*A.length|0]).join(''),true);
+$('join-form').onsubmit=event=>{
+ event.preventDefault();
+ const field=$('in'),c=field.value.trim().toUpperCase();
+ if(/^[01][A-Z2-9]{5}$/.test(c)){enter(c,false);return}
+ field.setAttribute('aria-invalid','true');
+ $('join-error').textContent='اكتب كود الأوضة المكوّن من ٦ خانات زي ما وصلك.';
+ $('join-error').hidden=false;
+ field.focus();
+};
+$('in').oninput=()=>{
+ $('in').removeAttribute('aria-invalid');
+ $('join-error').hidden=true;
+};
+$('cp').onclick=async()=>{
+ const copiedCode=code;
+ try{
+  await navigator.clipboard.writeText(copiedCode);
+  if(code===copiedCode)$('copy-label').textContent='اتنسخ';
+ }catch{
+  if(code!==copiedCode)return;
+  const selection=window.getSelection();
+  if(selection){const range=document.createRange();range.selectNodeContents($('cd'));selection.removeAllRanges();selection.addRange(range)}
+  $('copy-label').textContent='انسخ الكود المحدد';
+ }
+};
+$('chat-form').onsubmit=event=>{event.preventDefault();say($('txt').value);$('txt').value=''};
+['😂','👏','🔥','😎','يلا العب!'].forEach(t=>$('quick').append(btn(t,()=>say(t))));
+$('new').onclick=()=>act({t:'new'});
+gameButtons.forEach(b=>b.onclick=()=>act({t:'g',g:b.dataset.g}));
+$('out').onclick=leaveRoom;
+const oh=store.get('host'),oj=store.get('join');
+if(oh)enter(oh.code,true,oh.S);else if(oj)enter(oj,false);
+</script></body></html>
