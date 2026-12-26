@@ -540,3 +540,7 @@ input::placeholder { color: #ada3be; opacity: 1; }
 .win-celebration.is-winner { background:radial-gradient(circle at 50% 42%,#503b20dd,#090711f2 72%); }
 .win-celebration.is-winner .falling-stars i { font-size:2rem; text-shadow:0 0 18px #ffdf70; }
 @keyframes win-glow { from { box-shadow:0 22px 80px #0009,0 0 12px #ffd76a55; } to { box-shadow:0 22px 80px #0009,0 0 42px #ffd76acc; } }
+
+/* First-entry flow and game chooser feedback */
+#after-name-dialog .request-actions { margin-top:18px; }
+.room-games.choose-game-highlight { outline:2px solid #f5cf68; outline-offset:8px; border-radius:14px; animation:toast-in .3s ease-out both; }
